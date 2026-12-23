@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaneFlow — Swimlane Flowchart Studio</title>
+  <meta name="description" content="LaneFlow — Cross-functional swimlane flowchart studio with + Row / + Column controls, Light/Dark mode, and PNG/SVG/.drawio export." />
+  <meta id="meta-theme-color" name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta id="meta-apple-status" name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="LaneFlow" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-root" data-theme="light" class="h-screen w-screen flex flex-col overflow-hidden">
+    <!-- Top Toolbar -->
+    <header class="h-12 shrink-0 ui-surface border-b ui-border flex items-center justify-between gap-2 px-2.5 z-30">
+      <!-- Left: Brand + Title + Templates -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: linear-gradient(135deg, #0284C7, #0EA5E9); color: #FFFFFF;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+              <line x1="8" y1="3" x2="8" y2="21"></line>
+              <line x1="3" y1="9" x2="21" y2="9"></line>
+              <line x1="3" y1="15" x2="21" y2="15"></line>
+            </svg>
+          </div>
+          <span class="font-semibold text-sm tracking-tight hide-narrow">LaneFlow</span>
+        </div>
+
+        <div class="h-5 w-px ui-border border-r hide-narrow"></div>
+
+        <input
+          id="diagram-title-input"
+          type="text"
+          value="Network Expansion SOP"
+          aria-label="Diagram title"
+          class="bg-transparent border border-transparent hover:border-[var(--ui-border)] focus:border-[var(--ui-accent)] focus:bg-[var(--ui-surface-2)] rounded-md px-2 py-1 text-xs font-semibold ui-text outline-none w-36 sm:w-48 truncate"
+        />
+
+        <div class="relative">
+          <button id="btn-templates" class="ui-btn ui-btn-outline" title="Load a diagram template">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+            <span class="hide-narrow">Templates</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="menu-templates" class="hidden absolute left-0 top-9 w-64 ui-popover p-1.5 z-50">
+            <button data-template="telecom" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-[var(--ui-surface-hover)] transition">
+              <div class="text-xs font-semibold ui-text">Network Expansion SOP (Sample)</div>
+              <div class="text-[11px] ui-text-muted">8 PIC lanes × 18 activity columns</div>
+            </button>
+            <button data-template="approval" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-[var(--ui-surface-hover)] transition">
+              <div class="text-xs font-semibold ui-text">Simple 3-Lane Approval Flow</div>
+              <div class="text-[11px] ui-text-muted">Requester, Manager &amp; Finance lanes</div>
+            </button>
+            <button data-template="blank" class="w-full text-left px-2.5 py-2 rounded-md hover:bg-[var(--ui-surface-hover)] transition">
+              <div class="text-xs font-semibold ui-text">Blank Swimlane Canvas</div>
+              <div class="text-[11px] ui-text-muted">Clean 4 rows × 6 columns grid</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: + Row / + Column + History + Zoom -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-add-row" class="ui-btn ui-btn-primary" title="Add a new swimlane row at the bottom">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <rect x="3" y="4" width="18" height="6" rx="1.5"></rect>
+            <line x1="12" y1="14" x2="12" y2="21"></line>
+            <line x1="8.5" y1="17.5" x2="15.5" y2="17.5"></line>
+          </svg>
+          <span>+ Row</span>
+        </button>
+
+        <button id="btn-add-col" class="ui-btn ui-btn-primary" title="Add a new activity column at the right">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <rect x="4" y="3" width="6" height="18" rx="1.5"></rect>
+            <line x1="17.5" y1="8.5" x2="17.5" y2="15.5"></line>
+            <line x1="14" y1="12" x2="21" y2="12"></line>
+          </svg>
+          <span>+ Column</span>
+        </button>
+
+        <div class="h-5 w-px ui-border border-r mx-0.5 hide-narrow"></div>
+
+        <button id="btn-undo" class="ui-btn hide-narrow" title="Undo (Ctrl+Z)" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+          </svg>
+        </button>
+        <button id="btn-redo" class="ui-btn hide-narrow" title="Redo (Ctrl+Shift+Z)" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>
+          </svg>
+        </button>
+
+        <button id="btn-snap" class="ui-btn ui-btn-active hide-narrow" title="Toggle magnetic snap-to-grid">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3h6v6H3zM15 3h6v6h-6zM15 15h6v6h-6zM3 15h6v6H3z"/>
+          </svg>
+          <span class="hidden lg:inline">Snap</span>
+        </button>
+
+        <div class="h-5 w-px ui-border border-r mx-0.5 hide-narrow"></div>
+
+        <div class="hidden md:flex items-center rounded-lg border ui-border ui-surface-2 px-0.5 h-[30px]">
+          <button id="btn-zoom-out" class="ui-btn !h-6 !w-6 !p-0" title="Zoom out">−</button>
+          <button id="btn-zoom-readout" class="text-[11px] font-mono tabular-nums px-1.5 ui-text-muted hover:text-[var(--ui-text)]" title="Reset to 100%">100%</button>
+          <button id="btn-zoom-in" class="ui-btn !h-6 !w-6 !p-0" title="Zoom in">+</button>
+          <button id="btn-fit" class="ui-btn !h-6 !px-2 text-[11px]" title="Fit entire diagram (Ctrl+0)">Fit</button>
+        </div>
+      </div>
+
+      <!-- Right: Theme Switch + Export + Inspector Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-theme-toggle" class="theme-switch" role="switch" aria-checked="false" aria-label="Toggle dark mode" title="Switch between Light and Dark mode">
+          <svg id="theme-icon-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <span id="theme-label" class="hidden sm:inline">Light</span>
+          <span class="theme-track"><span class="theme-thumb"></span></span>
+        </button>
+
+        <div class="relative">
+          <button id="btn-export" class="ui-btn ui-btn-outline" title="Export diagram">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span class="hidden sm:inline">Export</span>
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div id="menu-export" class="hidden absolute right-0 top-9 w-52 ui-popover p-1.5 z-50">
+            <button id="btn-exp-png" class="w-full text-left px-2.5 py-2 rounded-md text-xs hover:bg-[var(--ui-surface-hover)] flex items-center justify-between">
+              <span>Export PNG (2× crisp)</span><span class="text-[10px] ui-text-dim">.png</span>
+            </button>
+            <button id="btn-exp-svg" class="w-full text-left px-2.5 py-2 rounded-md text-xs hover:bg-[var(--ui-surface-hover)] flex items-center justify-between">
+              <span>Export Vector SVG</span><span class="text-[10px] ui-text-dim">.svg</span>
+            </button>
+            <button id="btn-exp-drawio" class="w-full text-left px-2.5 py-2 rounded-md text-xs hover:bg-[var(--ui-surface-hover)] flex items-center justify-between">
+              <span>Export draw.io XML</span><span class="text-[10px] ui-text-dim">.drawio</span>
+            </button>
+            <div class="my-1 border-t ui-border-subtle"></div>
+            <button id="btn-exp-json" class="w-full text-left px-2.5 py-2 rounded-md text-xs hover:bg-[var(--ui-surface-hover)] flex items-center justify-between">
+              <span>Save Project JSON</span><span class="text-[10px] ui-text-dim">.json</span>
+            </button>
+            <button id="btn-imp-json" class="w-full text-left px-2.5 py-2 rounded-md text-xs hover:bg-[var(--ui-surface-hover)] flex items-center justify-between">
+              <span>Load Project JSON…</span><span class="text-[10px] ui-text-dim">open</span>
+            </button>
+          </div>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <button id="btn-toggle-inspector" class="ui-btn ui-btn-outline" title="Toggle inspector panel">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Body -->
+    <div class="flex-1 flex min-h-0 relative overflow-hidden">
+      <!-- Left Shape & Tool Rail -->
+      <aside class="w-[58px] shrink-0 ui-surface border-r ui-border flex flex-col items-center py-2 gap-1.5 z-20 overflow-y-auto nice-scroll">
+        <button data-tool="select" class="rail-item active" title="Select / Move (V)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4l7.07 17 2.51-7.39L21 11.07z"/>
+          </svg>
+          <span class="text-[9px] font-medium">Select</span>
+        </button>
+        <button data-tool="pan" class="rail-item" title="Pan Canvas (H or hold Space)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 11V6a2 2 0 0 0-4 0v4M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8l-1.5-1.5a2 2 0 0 0-2.8 2.8L7 21h9a4 4 0 0 0 4-4v-6a2 2 0 0 0-2-2z"/>
+          </svg>
+          <span class="text-[9px] font-medium">Pan</span>
+        </button>
+
+        <div class="w-7 border-t ui-border my-1"></div>
+
+        <button data-stamp="process" data-color="blue" draggable="true" class="rail-item" title="Process Step (1) — click to stamp or drag onto canvas">
+          <svg width="26" height="16" viewBox="0 0 28 18">
+            <rect x="1.5" y="2" width="25" height="14" rx="3" fill="#BFE7FF" stroke="#38BDF8" stroke-width="1.8"/>
+          </svg>
+          <span class="text-[9px] font-medium">Step</span>
+        </button>
+
+        <button data-stamp="decision" data-color="purple" draggable="true" class="rail-item" title="Decision Diamond (2) — click to stamp or drag onto canvas">
+          <svg width="24" height="18" viewBox="0 0 26 20">
+            <polygon points="13,1.5 24.5,10 13,18.5 1.5,10" fill="#E3D1FA" stroke="#8B5CF6" stroke-width="1.8"/>
+          </svg>
+          <span class="text-[9px] font-medium">Decide</span>
+        </button>
+
+        <button data-stamp="decision" data-color="amber" draggable="true" class="rail-item" title="Alt Decision (Amber) — click to stamp or drag onto canvas">
+          <svg width="24" height="18" viewBox="0 0 26 20">
+            <polygon points="13,1.5 24.5,10 13,18.5 1.5,10" fill="#FDE6B8" stroke="#F59E0B" stroke-width="1.8"/>
+          </svg>
+          <span class="text-[9px] font-medium">Branch</span>
+        </button>
+
+        <button data-stamp="document" data-color="amber" draggable="true" class="rail-item" title="Document / Stop Output (3) — click to stamp or drag onto canvas">
+          <svg width="24" height="18" viewBox="0 0 26 20">
+            <path d="M2,2 H24 V14 C19,11 15,17 13,15.5 C9,13 5,18 2,15 Z" fill="#FDE6B8" stroke="#F59E0B" stroke-width="1.7"/>
+          </svg>
+          <span class="text-[9px] font-medium">Doc</span>
+        </button>
+
+        <button data-stamp="terminator" data-color="dark" draggable="true" class="rail-item" title="Start / End Pill (4) — click to stamp or drag onto canvas">
+          <svg width="26" height="16" viewBox="0 0 28 18">
+            <rect x="2" y="3" width="24" height="12" rx="6" fill="var(--ui-text)" stroke="var(--ui-border)" stroke-width="1.4"/>
+          </svg>
+          <span class="text-[9px] font-medium">Pill</span>
+        </button>
+
+        <button data-stamp="note" data-color="none" draggable="true" class="rail-item" title="Callout Note / Text (5) — click to stamp or drag onto canvas">
+          <svg width="24" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <rect x="2" y="2" width="20" height="14" rx="2" stroke-dasharray="2.5 2"/>
+            <line x1="6" y1="6.5" x2="18" y2="6.5"/>
+            <line x1="6" y1="10" x2="15" y2="10"/>
+            <line x1="6" y1="13" x2="11" y2="13"/>
+          </svg>
+          <span class="text-[9px] font-medium">Note</span>
+        </button>
+
+        <div class="flex-1"></div>
+
+        <button id="btn-rail-fit" class="rail-item" title="Fit diagram to viewport (Ctrl+0)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+          </svg>
+          <span class="text-[9px] font-medium">Fit</span>
+        </button>
+      </aside>
+
+      <!-- Center SVG Viewport -->
+      <main id="viewport" class="flex-1 relative">
+        <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+
+        <!-- Stamp mode hint pill -->
+        <div id="stamp-hint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 ui-popover px-3 py-1.5 text-xs font-medium flex items-center gap-2 z-20">
+          <span id="stamp-hint-text">Click any cell to drop shape</span>
+          <button id="btn-cancel-stamp" class="text-[11px] ui-text-muted hover:text-[var(--ui-text)] underline">Esc</button>
+        </div>
+
+        <!-- Bottom subtle hint bar -->
+        <div class="hidden sm:flex absolute bottom-2.5 left-3 items-center gap-2 text-[11px] ui-text-muted px-2.5 py-1 rounded-full border ui-border ui-surface/90 backdrop-blur pointer-events-none">
+          <span>Double-click cell to add step</span>
+          <span class="opacity-40">•</span>
+          <span>Drag ● port to connect</span>
+          <span class="opacity-40">•</span>
+          <span>Scroll/Space+drag to pan</span>
+        </div>
+
+        <!-- Inline Editor Overlay -->
+        <div id="inline-editor-wrap" class="hidden absolute z-30 pointer-events-none">
+          <textarea id="inline-editor" class="pointer-events-auto resize-none outline-none shadow-lg rounded-md border-2 border-[var(--ui-accent)]" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Inline PIC Row Editor Popover -->
+        <div id="pic-editor-popover" class="hidden absolute z-30 ui-popover p-3 w-64 space-y-2">
+          <div class="text-[11px] font-semibold uppercase tracking-wider ui-text-dim">Edit Swimlane PIC</div>
+          <div>
+            <label class="text-[11px] ui-text-muted block mb-1">Role / Unit Title</label>
+            <input id="pic-edit-title" type="text" class="ui-input" />
+          </div>
+          <div>
+            <label class="text-[11px] ui-text-muted block mb-1">PIC Name / Subtitle</label>
+            <input id="pic-edit-subtitle" type="text" class="ui-input" />
+          </div>
+          <div class="flex justify-end gap-1.5 pt-1">
+            <button id="pic-edit-cancel" class="ui-btn ui-btn-outline">Cancel</button>
+            <button id="pic-edit-save" class="ui-btn ui-btn-primary">Save</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Contextual Inspector -->
+      <aside id="inspector-panel" class="w-[268px] shrink-0 ui-surface border-l ui-border flex flex-col z-20 transition-[width,transform] duration-150">
+        <div class="h-10 px-3 border-b ui-border-subtle flex items-center justify-between shrink-0">
+          <span id="inspector-heading" class="text-[11px] font-semibold uppercase tracking-wider ui-text-muted">Canvas</span>
+          <button id="btn-close-inspector" class="ui-btn !h-6 !w-6 !p-0" title="Collapse inspector">×</button>
+        </div>
+        <div id="inspector-body" class="flex-1 overflow-y-auto nice-scroll p-3 space-y-4"></div>
+      </aside>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* =========================================================================
+       1. THEMES, PALETTES & CONSTANTS
+    ========================================================================= */
+    const STORAGE_STATE_KEY = 'laneflow_public_state_v1';
+    const IS_MAC = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    const MOD = IS_MAC ? '⌘' : 'Ctrl+';
+    const STORAGE_THEME_KEY = 'laneflow_theme';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const LIGHT_PALETTE = {
+      sheetBg: '#FFFFFF',
+      sheetBorder: '#CBD5E1',
+      gridLine: '#E2E8F0',
+      gridStrong: '#CBD5E1',
+      picBg: '#FAFCFF',
+      picTitle: '#0F172A',
+      picSub: '#64748B',
+      colBarBg: '#F1F5F9',
+      colBarText: '#64748B',
+      addStripBg: '#F0F9FF',
+      addStripBorder: '#7DD3FC',
+      addStripText: '#0369A1',
+      noteText: '#334155',
+      labelBg: '#FFFFFF',
+      labelText: '#334155',
+      selection: '#0284C7',
+      snapGuide: '#0EA5E9',
+      headers: {
+        mint:  { bg: '#C8EFC8', border: '#9BD69B', text: '#163826' },
+        sky:   { bg: '#CFEAFE', border: '#93C5FD', text: '#0C3B6E' },
+        slate: { bg: '#E2E8F0', border: '#CBD5E1', text: '#0F172A' },
+        amber: { bg: '#FEF0C7', border: '#FCD34D', text: '#57370A' }
+      },
+      rowTints: {
+        none:    'transparent',
+        sky:     'rgba(186, 230, 253, 0.22)',
+        mint:    'rgba(187, 247, 208, 0.22)',
+        amber:   'rgba(254, 243, 199, 0.28)',
+        slate:   'rgba(226, 232, 240, 0.35)'
+      },
+      colors: {
+        blue:    { fill: '#BFE7FF', stroke: '#38BDF8', text: '#0C2D48', edge: '#0EA5E9' },
+        purple:  { fill: '#E3D1FA', stroke: '#9333EA', text: '#2E1065', edge: '#7E22CE' },
+        amber:   { fill: '#FDE6B8', stroke: '#F59E0B', text: '#451A03', edge: '#D97706' },
+        emerald: { fill: '#CCF3DB', stroke: '#10B981', text: '#064E3B', edge: '#059669' },
+        rose:    { fill: '#FFE0E6', stroke: '#F43F5E', text: '#4C0519', edge: '#E11D48' },
+        dark:    { fill: '#0F172A', stroke: '#0F172A', text: '#FFFFFF', edge: '#334155' },
+        none:    { fill: 'transparent', stroke: '#64748B', text: '#334155', edge: '#475569' }
+      }
+    };
+
+    const DARK_PALETTE = {
+      sheetBg: '#0F172A',
+      sheetBorder: '#334155',
+      gridLine: '#1E293B',
+      gridStrong: '#334155',
+      picBg: '#131C31',
+      picTitle: '#F1F5F9',
+      picSub: '#94A3B8',
+      colBarBg: '#162033',
+      colBarText: '#64748B',
+      addStripBg: 'rgba(56, 189, 248, 0.08)',
+      addStripBorder: '#38BDF8',
+      addStripText: '#7DD3FC',
+      noteText: '#CBD5E1',
+      labelBg: '#0F172A',
+      labelText: '#E2E8F0',
+      selection: '#38BDF8',
+      snapGuide: '#38BDF8',
+      headers: {
+        mint:  { bg: '#153A2B', border: '#26634A', text: '#B9F5CF' },
+        sky:   { bg: '#133052', border: '#1E4E8C', text: '#BAE6FD' },
+        slate: { bg: '#1E293B', border: '#334155', text: '#E2E8F0' },
+        amber: { bg: '#3B2810', border: '#784E16', text: '#FDE68A' }
+      },
+      rowTints: {
+        none:    'transparent',
+        sky:     'rgba(56, 189, 248, 0.06)',
+        mint:    'rgba(52, 211, 153, 0.06)',
+        amber:   'rgba(251, 191, 36, 0.06)',
+        slate:   'rgba(148, 163, 184, 0.06)'
+      },
+      colors: {
+        blue:    { fill: '#123A5C', stroke: '#38BDF8', text: '#E0F2FE', edge: '#38BDF8' },
+        purple:  { fill: '#2B1D4A', stroke: '#A78BFA', text: '#EDE9FE', edge: '#C4B5FD' },
+        amber:   { fill: '#422B0D', stroke: '#FBBF24', text: '#FEF3C7', edge: '#FBBF24' },
+        emerald: { fill: '#103B2C', stroke: '#34D399', text: '#D1FAE5', edge: '#34D399' },
+        rose:    { fill: '#461726', stroke: '#FB7185', text: '#FFE4E6', edge: '#FB7185' },
+        dark:    { fill: '#E2E8F0', stroke: '#FFFFFF', text: '#0F172A', edge: '#CBD5E1' },
+        none:    { fill: 'transparent', stroke: '#94A3B8', text: '#CBD5E1', edge: '#94A3B8' }
+      }
+    };
+
+    const HEADER_HEIGHT = 44;
+    const COL_BAR_HEIGHT = 24;
+    const ADD_STRIP_SIZE = 34;
+    const SHEET_PAD = 0;
+    const MIN_ROW_H = 64;
+    const MIN_COL_W = 100;
+    const DEFAULT_ROW_H = 114;
+    const DEFAULT_COL_W = 158;
+    const NODE_DEFAULTS = {
+      process:    { width: 132, height: 60, color: 'blue',   text: 'New Step', align: 'center', bold: true },
+      decision:   { width: 112, height: 64, color: 'purple', text: 'Decision?', align: 'center', bold: true },
+      document:   { width: 120, height: 62, color: 'amber',  text: 'Output Doc', align: 'center', bold: true },
+      terminator: { width: 84,  height: 36, color: 'dark',   text: 'START', align: 'center', bold: true },
+      note:       { width: 136, height: 54, color: 'none',   text: 'Note:\n• Detail item', align: 'left', bold: false }
+    };
+
+    const PORTS = ['top', 'right', 'bottom', 'left'];
+    const COLOR_KEYS = ['blue', 'purple', 'amber', 'emerald', 'rose', 'dark', 'none'];
+    const HEADER_KEYS = ['mint', 'sky', 'slate', 'amber'];
+    const TINT_KEYS = ['none', 'sky', 'mint', 'amber', 'slate'];
+
+    /* =========================================================================
+       2. TEMPLATES
+    ========================================================================= */
+    function makeTelecomTemplate() {
+      return {
+        version: 1,
+        title: 'Network Expansion SOP',
+        leftHeader: 'PIC',
+        rightHeader: 'ACTIVITIES',
+        headerColor: 'mint',
+        picColWidth: 196,
+        showGrid: true,
+        rows: [
+          { id: 'r0', title: 'Customer', subtitle: 'Enterprise Client', height: 82, tint: 'none' },
+          { id: 'r1', title: 'Account Manager', subtitle: 'AM Lead', height: 112, tint: 'none' },
+          { id: 'r2', title: 'Product Solutions', subtitle: 'Product Lead', height: 132, tint: 'none' },
+          { id: 'r3', title: 'Network Planning', subtitle: 'RF Engineer', height: 126, tint: 'none' },
+          { id: 'r4', title: 'Field Delivery', subtitle: 'Site Survey Lead', height: 134, tint: 'none' },
+          { id: 'r5', title: 'Project Delivery', subtitle: 'Project Manager', height: 240, tint: 'none' },
+          { id: 'r6', title: 'Back Office', subtitle: 'Provisioning & Billing', height: 136, tint: 'none' },
+          { id: 'r7', title: 'Service Quality', subtitle: 'Handover & QA', height: 138, tint: 'none' }
+        ],
+        cols: [
+          { id: 'c0',  width: 158 }, // START, Get Leads, Do assessment
+          { id: 'c1',  width: 168 }, // Request survey, Feasible for Repeater?, Desk Survey
+          { id: 'c2',  width: 146 }, // Escalate to Macro Site SOP, Feasible for BTS?
+          { id: 'c3',  width: 170 }, // Customer Agree?, Receive Proposal/BoQ
+          { id: 'c4',  width: 166 }, // Create Agreement & PO, DRM
+          { id: 'c5',  width: 212 }, // Create Work Order, Attachments note, Work Order Validation
+          { id: 'c6',  width: 164 }, // Receive Work Order
+          { id: 'c7',  width: 164 }, // Create Timeline Project
+          { id: 'c8',  width: 150 }, // Timeline acc by Customer?
+          { id: 'c9',  width: 166 }, // Request for Onsite requirement
+          { id: 'c10', width: 158 }, // Partner onsite and start installation
+          { id: 'c11', width: 164 }, // Finished Installation
+          { id: 'c12', width: 168 }, // Prepare Sign-off & Return Work Order
+          { id: 'c13', width: 164 }, // Submit Portal & Activate Billing Plan
+          { id: 'c14', width: 152 }, // Portal Approved?
+          { id: 'c15', width: 168 }, // Upload Sign-off to Portal
+          { id: 'c16', width: 160 }, // Sign-off Checked & Portal Approved?
+          { id: 'c17', width: 198 }  // Close Portal Ticket, Archive Documents, END
+        ],
+        nodes: [
+          // Row 0: Customer
+          { id: 'start', type: 'terminator', row: 0, col: 0, offsetX: 0, offsetY: 0, width: 82, height: 34, text: 'START', color: 'dark', align: 'center', bold: true },
+          { id: 'end_node', type: 'terminator', row: 0, col: 17, offsetX: -14, offsetY: 0, width: 82, height: 34, text: 'END', color: 'dark', align: 'center', bold: true },
+
+          // Row 1: Account Manager
+          { id: 'get_leads', type: 'process', row: 1, col: 0, offsetX: 0, offsetY: 0, width: 132, height: 62, text: 'Capture Coverage Expansion Request from Client', color: 'blue', align: 'center', bold: true },
+          { id: 'cust_agree', type: 'decision', row: 1, col: 3, offsetX: 0, offsetY: 4, width: 112, height: 66, text: 'Customer\nAgree?', color: 'purple', align: 'center', bold: true },
+          { id: 'create_agreement', type: 'process', row: 1, col: 4, offsetX: -4, offsetY: 4, width: 132, height: 60, text: 'Create Agreement & received PO from customer', color: 'blue', align: 'center', bold: true },
+          { id: 'create_wo', type: 'process', row: 1, col: 5, offsetX: -28, offsetY: 4, width: 132, height: 54, text: 'Create Work Order to Back Office', color: 'blue', align: 'center', bold: true },
+
+          // Row 2: Product Solutions
+          { id: 'note_req_survey', type: 'note', row: 2, col: 1, offsetX: -32, offsetY: -38, width: 110, height: 42, text: 'Requirement:\n1. Site Permit\n2. Schedule', color: 'none', align: 'left', bold: false },
+          { id: 'req_survey', type: 'process', row: 2, col: 1, offsetX: 16, offsetY: 16, width: 122, height: 58, text: 'Request survey /\nassessment to Partner', color: 'blue', align: 'center', bold: true },
+          { id: 'follow_bts', type: 'document', row: 2, col: 2, offsetX: 0, offsetY: 16, width: 116, height: 62, text: 'Escalate to Macro\nSite SOP', color: 'amber', align: 'center', bold: true },
+          { id: 'receive_prop', type: 'process', row: 2, col: 3, offsetX: 0, offsetY: 6, width: 146, height: 84, text: 'Prepare Proposal / BoQ and select commercial pricing package from Network Solutions', color: 'blue', align: 'center', bold: true },
+          { id: 'note_drm', type: 'note', row: 2, col: 4, offsetX: -48, offsetY: -22, width: 72, height: 34, text: 'Contract:\n• Section', color: 'none', align: 'left', bold: false },
+          { id: 'drm', type: 'process', row: 2, col: 4, offsetX: 16, offsetY: 8, width: 88, height: 46, text: 'Design Review\n(DRM)', color: 'blue', align: 'center', bold: true },
+          { id: 'note_wo', type: 'note', row: 2, col: 5, offsetX: 44, offsetY: -18, width: 116, height: 56, text: 'Attachments:\n• Client Request\n• Delivery Memo', color: 'none', align: 'left', bold: false },
+
+          // Row 3: Network Planning
+          { id: 'do_assessment', type: 'process', row: 3, col: 0, offsetX: 0, offsetY: -4, width: 132, height: 58, text: 'Do assessment based on Customer Location', color: 'blue', align: 'center', bold: true },
+          { id: 'note_assess', type: 'note', row: 3, col: 0, offsetX: -12, offsetY: 44, width: 118, height: 30, text: 'Note:\nCheck site coordinates', color: 'none', align: 'left', bold: false },
+          { id: 'feasible_rep', type: 'decision', row: 3, col: 1, offsetX: 14, offsetY: -4, width: 116, height: 68, text: 'Feasible for\nRepeater?', color: 'purple', align: 'center', bold: true },
+          { id: 'feasible_bts', type: 'decision', row: 3, col: 2, offsetX: 0, offsetY: -4, width: 108, height: 66, text: 'Feasible for\nBTS?', color: 'amber', align: 'center', bold: true },
+
+          // Row 4: Field Delivery
+          { id: 'desk_survey', type: 'process', row: 4, col: 1, offsetX: 14, offsetY: 0, width: 126, height: 64, text: 'Go on Desk Survey /\nOn-Site Survey\n(add. charge)', color: 'blue', align: 'center', bold: true },
+          { id: 'partner_onsite', type: 'process', row: 4, col: 10, offsetX: 0, offsetY: -14, width: 132, height: 58, text: 'Partner onsite and start\ninstallation', color: 'blue', align: 'center', bold: true },
+          { id: 'note_daily', type: 'note', row: 4, col: 10, offsetX: 6, offsetY: 42, width: 140, height: 42, text: 'Partner sends daily reports & PM monitors schedule', color: 'none', align: 'left', bold: false },
+          { id: 'finished_inst', type: 'process', row: 4, col: 11, offsetX: 0, offsetY: -14, width: 134, height: 58, text: 'Finish Installation &\nSubmit Final Report', color: 'blue', align: 'center', bold: true },
+
+          // Row 5: Project Delivery — height 240 (center at +120)
+          { id: 'receive_wo', type: 'process', row: 5, col: 6, offsetX: 0, offsetY: -36, width: 136, height: 68, text: 'Receive Work Order &\nCoordinate with\nClient & Partner', color: 'blue', align: 'center', bold: true },
+          { id: 'create_timeline', type: 'process', row: 5, col: 7, offsetX: 0, offsetY: -36, width: 132, height: 56, text: 'Create Timeline Project', color: 'blue', align: 'center', bold: true },
+          { id: 'note_timeline', type: 'note', row: 5, col: 7, offsetX: 2, offsetY: 44, width: 134, height: 76, text: 'Timeline Component:\n1. Permit\n2. Delivery Material\n3. Installation\n4. Testing\n5. Sign-off', color: 'none', align: 'left', bold: false },
+          { id: 'timeline_acc', type: 'decision', row: 5, col: 8, offsetX: 0, offsetY: -36, width: 124, height: 76, text: 'Timeline acc\nby Customer?', color: 'purple', align: 'center', bold: true },
+          { id: 'req_onsite', type: 'process', row: 5, col: 9, offsetX: 0, offsetY: -36, width: 134, height: 60, text: 'Request for Onsite\nrequirement to customer', color: 'blue', align: 'center', bold: true },
+          { id: 'note_onsite', type: 'note', row: 5, col: 9, offsetX: 0, offsetY: 34, width: 140, height: 48, text: 'Requirement Documents:\n• JSA (Job Safety Analysis)\n• Offline Induction', color: 'none', align: 'left', bold: false },
+
+          { id: 'note_signoff', type: 'note', row: 5, col: 12, offsetX: 0, offsetY: -78, width: 148, height: 60, text: 'Sign-off by Client, PM\n& Account Team\nAttachments:\n1. Installation report\n   documentation', color: 'none', align: 'left', bold: false },
+          { id: 'prepare_signoff', type: 'process', row: 5, col: 12, offsetX: 0, offsetY: -10, width: 132, height: 54, text: 'Prepare Sign-off &\nsend to AM & Client', color: 'blue', align: 'center', bold: true },
+          { id: 'return_wo', type: 'process', row: 5, col: 12, offsetX: 0, offsetY: 62, width: 128, height: 48, text: 'Return Work Order\nto Back Office', color: 'blue', align: 'center', bold: true },
+
+          { id: 'submit_portal', type: 'process', row: 5, col: 13, offsetX: 0, offsetY: 36, width: 128, height: 54, text: 'Submit to Partner\nPortal', color: 'blue', align: 'center', bold: true },
+          { id: 'note_memo', type: 'note', row: 5, col: 13, offsetX: 0, offsetY: 78, width: 112, height: 22, text: 'Upload delivery memo', color: 'none', align: 'center', bold: false },
+
+          { id: 'approve_portal', type: 'decision', row: 5, col: 14, offsetX: 0, offsetY: -40, width: 122, height: 74, text: 'Portal\nApproved?', color: 'purple', align: 'center', bold: true },
+
+          { id: 'upload_signoff', type: 'process', row: 5, col: 15, offsetX: 0, offsetY: -40, width: 132, height: 56, text: 'Upload Sign-off\nto Portal', color: 'blue', align: 'center', bold: true },
+          { id: 'note_upload_signoff', type: 'note', row: 5, col: 15, offsetX: 0, offsetY: 64, width: 142, height: 44, text: 'Attachments:\n1. Signed handover form\n   (Partner & PM)', color: 'none', align: 'left', bold: false },
+
+          { id: 'signoff_checked', type: 'decision', row: 5, col: 16, offsetX: 0, offsetY: 26, width: 128, height: 80, text: 'Sign-off Checked &\nPortal\nApproved?', color: 'purple', align: 'center', bold: true },
+
+          { id: 'close_portal', type: 'process', row: 5, col: 17, offsetX: -14, offsetY: 26, width: 128, height: 56, text: 'Close Portal Ticket &\nHandover Project', color: 'blue', align: 'center', bold: true },
+
+          // Row 6: Back Office
+          { id: 'wo_validation', type: 'decision', row: 6, col: 5, offsetX: -28, offsetY: 6, width: 116, height: 70, text: 'Work Order\nValidation', color: 'purple', align: 'center', bold: true },
+          { id: 'activate_billing', type: 'process', row: 6, col: 13, offsetX: 0, offsetY: 6, width: 132, height: 58, text: 'Activate Plan in\nBilling System', color: 'blue', align: 'center', bold: true },
+
+          // Row 7: Service Quality
+          { id: 'receive_all', type: 'process', row: 7, col: 17, offsetX: -14, offsetY: 0, width: 132, height: 68, text: 'Archive All Documents &\nHandover Pack (PIC,\nContract, Permit)', color: 'blue', align: 'center', bold: true }
+        ],
+        edges: [
+          { id: 'e1',  from: 'start', fromPort: 'bottom', to: 'get_leads', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e2',  from: 'get_leads', fromPort: 'bottom', to: 'do_assessment', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e3',  from: 'do_assessment', fromPort: 'right', to: 'feasible_rep', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e4',  from: 'do_assessment', fromPort: 'bottom', to: 'desk_survey', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e5',  from: 'feasible_rep', fromPort: 'top', to: 'req_survey', toPort: 'bottom', label: 'Yes', labelPos: 0.45, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e6',  from: 'feasible_rep', fromPort: 'right', to: 'feasible_bts', toPort: 'left', label: 'No', labelPos: 0.42, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e7',  from: 'feasible_bts', fromPort: 'top', to: 'follow_bts', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'amber', dashed: false },
+          { id: 'e8',  from: 'req_survey', fromPort: 'top', to: 'receive_prop', toPort: 'left', label: '', labelPos: 0.5, bendOffset: -42, color: 'blue', dashed: false },
+          { id: 'e9',  from: 'desk_survey', fromPort: 'right', to: 'receive_prop', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e10', from: 'receive_prop', fromPort: 'top', to: 'cust_agree', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e11', from: 'cust_agree', fromPort: 'top', to: 'end_node', toPort: 'left', label: 'No', labelPos: 0.03, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e12', from: 'cust_agree', fromPort: 'right', to: 'create_agreement', toPort: 'left', label: 'Yes', labelPos: 0.46, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e13', from: 'create_agreement', fromPort: 'bottom', to: 'drm', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e14', from: 'create_agreement', fromPort: 'right', to: 'create_wo', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e15', from: 'drm', fromPort: 'right', to: 'create_wo', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e16', from: 'create_wo', fromPort: 'bottom', to: 'wo_validation', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e17', from: 'wo_validation', fromPort: 'left', to: 'create_agreement', toPort: 'right', label: 'Not valid', labelPos: 0.08, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e18', from: 'wo_validation', fromPort: 'right', to: 'receive_wo', toPort: 'bottom', label: 'Valid', labelPos: 0.25, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e19', from: 'receive_wo', fromPort: 'right', to: 'create_timeline', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e20', from: 'create_timeline', fromPort: 'right', to: 'timeline_acc', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e21', from: 'timeline_acc', fromPort: 'bottom', to: 'create_timeline', toPort: 'bottom', label: 'No', labelPos: 0.16, bendOffset: 76, color: 'purple', dashed: false },
+          { id: 'e22', from: 'timeline_acc', fromPort: 'right', to: 'req_onsite', toPort: 'left', label: 'Yes', labelPos: 0.45, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e23', from: 'req_onsite', fromPort: 'right', to: 'partner_onsite', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e24', from: 'partner_onsite', fromPort: 'right', to: 'finished_inst', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e25', from: 'finished_inst', fromPort: 'right', to: 'prepare_signoff', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e26', from: 'prepare_signoff', fromPort: 'bottom', to: 'return_wo', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e27', from: 'prepare_signoff', fromPort: 'right', to: 'submit_portal', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e28', from: 'return_wo', fromPort: 'bottom', to: 'activate_billing', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e29', from: 'submit_portal', fromPort: 'top', to: 'approve_portal', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e30', from: 'approve_portal', fromPort: 'bottom', to: 'submit_portal', toPort: 'right', label: 'No', labelPos: 0.35, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e31', from: 'approve_portal', fromPort: 'right', to: 'upload_signoff', toPort: 'left', label: 'Yes', labelPos: 0.46, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e32', from: 'upload_signoff', fromPort: 'right', to: 'signoff_checked', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e33', from: 'signoff_checked', fromPort: 'left', to: 'upload_signoff', toPort: 'bottom', label: 'No', labelPos: 0.35, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e34', from: 'signoff_checked', fromPort: 'right', to: 'close_portal', toPort: 'left', label: 'Yes', labelPos: 0.44, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'e35', from: 'close_portal', fromPort: 'bottom', to: 'receive_all', toPort: 'top', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e36', from: 'activate_billing', fromPort: 'right', to: 'receive_all', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'e37', from: 'receive_all', fromPort: 'right', to: 'end_node', toPort: 'right', label: '', labelPos: 0.5, bendOffset: -4, color: 'blue', dashed: false }
+        ]
+      };
+    }
+
+    function makeApprovalTemplate() {
+      return {
+        version: 1,
+        title: 'Purchase Approval Flow',
+        leftHeader: 'PIC',
+        rightHeader: 'ACTIVITIES',
+        headerColor: 'sky',
+        picColWidth: 184,
+        showGrid: true,
+        rows: [
+          { id: 'r0', title: 'Requester', subtitle: 'Team Member', height: 112, tint: 'none' },
+          { id: 'r1', title: 'Manager', subtitle: 'Dept. Lead', height: 124, tint: 'none' },
+          { id: 'r2', title: 'Finance', subtitle: 'Accounts Payable', height: 116, tint: 'none' }
+        ],
+        cols: [
+          { id: 'c0', width: 150 },
+          { id: 'c1', width: 164 },
+          { id: 'c2', width: 164 },
+          { id: 'c3', width: 164 },
+          { id: 'c4', width: 164 },
+          { id: 'c5', width: 148 }
+        ],
+        nodes: [
+          { id: 'a1', type: 'terminator', row: 0, col: 0, offsetX: 0, offsetY: 0, width: 82, height: 36, text: 'START', color: 'dark', align: 'center', bold: true },
+          { id: 'a2', type: 'process', row: 0, col: 1, offsetX: 0, offsetY: 0, width: 132, height: 58, text: 'Submit Purchase\nRequest Form', color: 'blue', align: 'center', bold: true },
+          { id: 'a3', type: 'decision', row: 1, col: 2, offsetX: 0, offsetY: 0, width: 118, height: 68, text: 'Within\nBudget?', color: 'purple', align: 'center', bold: true },
+          { id: 'a4', type: 'document', row: 0, col: 2, offsetX: 0, offsetY: 0, width: 118, height: 60, text: 'Revise or\nDecline Note', color: 'amber', align: 'center', bold: true },
+          { id: 'a5', type: 'process', row: 2, col: 3, offsetX: 0, offsetY: 0, width: 132, height: 58, text: 'Issue PO &\nSchedule Payment', color: 'blue', align: 'center', bold: true },
+          { id: 'a6', type: 'process', row: 2, col: 4, offsetX: 0, offsetY: 0, width: 132, height: 58, text: 'Archive Receipt &\nUpdate Ledger', color: 'emerald', align: 'center', bold: true },
+          { id: 'a7', type: 'terminator', row: 0, col: 5, offsetX: 0, offsetY: 0, width: 82, height: 36, text: 'END', color: 'dark', align: 'center', bold: true }
+        ],
+        edges: [
+          { id: 'ae1', from: 'a1', fromPort: 'right', to: 'a2', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'ae2', from: 'a2', fromPort: 'right', to: 'a3', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'ae3', from: 'a3', fromPort: 'top', to: 'a4', toPort: 'bottom', label: 'No', labelPos: 0.45, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'ae4', from: 'a4', fromPort: 'left', to: 'a2', toPort: 'top', label: 'Revise', labelPos: 0.45, bendOffset: 0, color: 'amber', dashed: true },
+          { id: 'ae5', from: 'a3', fromPort: 'right', to: 'a5', toPort: 'left', label: 'Yes', labelPos: 0.45, bendOffset: 0, color: 'purple', dashed: false },
+          { id: 'ae6', from: 'a5', fromPort: 'right', to: 'a6', toPort: 'left', label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false },
+          { id: 'ae7', from: 'a6', fromPort: 'right', to: 'a7', toPort: 'bottom', label: '', labelPos: 0.5, bendOffset: 0, color: 'emerald', dashed: false }
+        ]
+      };
+    }
+
+    function makeBlankTemplate() {
+      return {
+        version: 1,
+        title: 'Untitled Swimlane',
+        leftHeader: 'PIC',
+        rightHeader: 'ACTIVITIES',
+        headerColor: 'mint',
+        picColWidth: 184,
+        showGrid: true,
+        rows: [
+          { id: 'b0', title: 'Customer', subtitle: 'Role / PIC', height: 110, tint: 'none' },
+          { id: 'b1', title: 'Team A', subtitle: 'PIC Name', height: 118, tint: 'none' },
+          { id: 'b2', title: 'Team B', subtitle: 'PIC Name', height: 118, tint: 'none' },
+          { id: 'b3', title: 'Ops / QA', subtitle: 'PIC Name', height: 118, tint: 'none' }
+        ],
+        cols: [
+          { id: 'bc0', width: 160 },
+          { id: 'bc1', width: 160 },
+          { id: 'bc2', width: 160 },
+          { id: 'bc3', width: 160 },
+          { id: 'bc4', width: 160 },
+          { id: 'bc5', width: 160 }
+        ],
+        nodes: [],
+        edges: []
+      };
+    }
+
+    /* =========================================================================
+       3. STATE & HISTORY
+    ========================================================================= */
+    let theme = localStorage.getItem(STORAGE_THEME_KEY) === 'dark' ? 'dark' : 'light';
+    let state = loadInitialState();
+    let historyUndo = [];
+    let historyRedo = [];
+    const MAX_HISTORY = 80;
+
+    let view = { x: 24, y: 24, scale: 0.8 };
+    let tool = 'select'; // 'select' | 'pan' | 'stamp'
+    let stampConfig = null; // { type, color }
+    let snapEnabled = true;
+    let selection = null; // { kind: 'node'|'edge'|'row', id }
+    let dragState = null;
+    let spaceHeld = false;
+    let toastTimer = null;
+    let saveTimer = null;
+    let inspectorCollapsed = window.innerWidth <= 900;
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function uid(prefix) {
+      return prefix + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getPalette() {
+      return theme === 'dark' ? DARK_PALETTE : LIGHT_PALETTE;
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0 && Array.isArray(parsed.cols) && parsed.cols.length > 0 && Array.isArray(parsed.nodes) && Array.isArray(parsed.edges)) {
+            return parsed;
+          }
+        }
+      } catch (e) { /* fallback to default */ }
+      return makeTelecomTemplate();
+    }
+
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try {
+          localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+        } catch (e) { /* ignore quota errors */ }
+      }, 220);
+    }
+
+    function pushUndo() {
+      historyUndo.push(clone(state));
+      if (historyUndo.length > MAX_HISTORY) historyUndo.shift();
+      historyRedo = [];
+      updateUndoRedoButtons();
+    }
+
+    function undo() {
+      if (typeof closeInlineEditors === 'function') closeInlineEditors(false);
+      if (!historyUndo.length) return;
+      historyRedo.push(clone(state));
+      state = historyUndo.pop();
+      clearInvalidSelection();
+      updateUndoRedoButtons();
+      renderAll();
+      scheduleSave();
+      showToast('Undid last action');
+    }
+
+    function redo() {
+      if (typeof closeInlineEditors === 'function') closeInlineEditors(false);
+      if (!historyRedo.length) return;
+      historyUndo.push(clone(state));
+      state = historyRedo.pop();
+      clearInvalidSelection();
+      updateUndoRedoButtons();
+      renderAll();
+      scheduleSave();
+      showToast('Redid action');
+    }
+
+    function clearInvalidSelection() {
+      if (!selection) return;
+      if (selection.kind === 'node' && !state.nodes.some(n => n.id === selection.id)) {
+        selection = null;
+      } else if (selection.kind === 'edge' && !state.edges.some(e => e.id === selection.id)) {
+        selection = null;
+      } else if (selection.kind === 'row' && !state.rows.some(r => r.id === selection.id)) {
+        selection = null;
+      }
+    }
+
+    function updateUndoRedoButtons() {
+      const u = document.getElementById('btn-undo');
+      const r = document.getElementById('btn-redo');
+      if (u) u.disabled = historyUndo.length === 0;
+      if (r) r.disabled = historyRedo.length === 0;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    /* =========================================================================
+       4. TEXT MEASUREMENT & WRAPPING (PURE SVG, NO foreignObject)
+    ========================================================================= */
+    const measureCanvas = document.createElement('canvas');
+    const measureCtx = measureCanvas.getContext('2d');
+
+    function wrapText(text, maxWidth, fontStr) {
+      if (!text) return [''];
+      measureCtx.font = fontStr;
+      const lines = [];
+      const paragraphs = String(text).split('\n');
+      const safeW = Math.max(24, maxWidth);
+      for (const para of paragraphs) {
+        if (!para.trim()) {
+          lines.push('');
+          continue;
+        }
+        const words = para.split(/\s+/);
+        let current = '';
+        for (const word of words) {
+          const test = current ? current + ' ' + word : word;
+          if (measureCtx.measureText(test).width <= safeW) {
+            current = test;
+          } else {
+            if (current) lines.push(current);
+            // Break long single word if wider than safeW
+            if (measureCtx.measureText(word).width > safeW) {
+              let chunk = '';
+              for (const ch of word) {
+                if (measureCtx.measureText(chunk + ch).width <= safeW) chunk += ch;
+                else {
+                  if (chunk) lines.push(chunk);
+                  chunk = ch;
+                }
+              }
+              current = chunk;
+            } else {
+              current = word;
+            }
+          }
+        }
+        if (current) lines.push(current);
+      }
+      return lines.length ? lines : [''];
+    }
+
+    function measureTextWidth(text, fontStr) {
+      measureCtx.font = fontStr;
+      return measureCtx.measureText(text || '').width;
+    }
+
+    /* =========================================================================
+       5. GRID METRICS & NODE GEOMETRY
+    ========================================================================= */
+    function computeGridMetrics() {
+      const picW = state.picColWidth || 196;
+      const gridTop = HEADER_HEIGHT + COL_BAR_HEIGHT;
+      const colX = [];
+      const colW = [];
+      let cx = picW;
+      for (let i = 0; i < state.cols.length; i++) {
+        const w = Math.max(MIN_COL_W, state.cols[i].width || DEFAULT_COL_W);
+        colX.push(cx);
+        colW.push(w);
+        cx += w;
+      }
+      const gridRight = cx;
+
+      const rowY = [];
+      const rowH = [];
+      let ry = gridTop;
+      for (let i = 0; i < state.rows.length; i++) {
+        const h = Math.max(MIN_ROW_H, state.rows[i].height || DEFAULT_ROW_H);
+        rowY.push(ry);
+        rowH.push(h);
+        ry += h;
+      }
+      const gridBottom = ry;
+
+      return {
+        picW,
+        headerH: HEADER_HEIGHT,
+        colBarH: COL_BAR_HEIGHT,
+        gridTop,
+        gridLeft: picW,
+        gridRight,
+        gridBottom,
+        colX,
+        colW,
+        rowY,
+        rowH,
+        totalW: gridRight,
+        totalH: gridBottom
+      };
+    }
+
+    function getNodeRect(node, m) {
+      const rIdx = Math.max(0, Math.min(state.rows.length - 1, node.row));
+      const cIdx = Math.max(0, Math.min(state.cols.length - 1, node.col));
+      const cx = m.colX[cIdx] + m.colW[cIdx] / 2 + (node.offsetX || 0);
+      const cy = m.rowY[rIdx] + m.rowH[rIdx] / 2 + (node.offsetY || 0);
+      const w = node.width || 120;
+      const h = node.height || 56;
+      return { cx, cy, x: cx - w / 2, y: cy - h / 2, w, h };
+    }
+
+    function getPortPoint(rect, port) {
+      if (port === 'top')    return { x: rect.cx, y: rect.y };
+      if (port === 'right')  return { x: rect.x + rect.w, y: rect.cy };
+      if (port === 'bottom') return { x: rect.cx, y: rect.y + rect.h };
+      return { x: rect.x, y: rect.cy };
+    }
+
+    function getNearestPort(rect, px, py) {
+      let best = 'right';
+      let bestD = Infinity;
+      for (const p of PORTS) {
+        const pt = getPortPoint(rect, p);
+        const d = Math.hypot(pt.x - px, pt.y - py);
+        if (d < bestD) { bestD = d; best = p; }
+      }
+      return best;
+    }
+
+    function findCellAt(svgX, svgY, m) {
+      if (svgY < m.gridTop) return null;
+      let row = -1;
+      for (let i = 0; i < state.rows.length; i++) {
+        if (svgY >= m.rowY[i] && svgY <= m.rowY[i] + m.rowH[i]) { row = i; break; }
+      }
+      if (row === -1) row = svgY < m.gridTop ? 0 : state.rows.length - 1;
+      let col = -1;
+      for (let i = 0; i < state.cols.length; i++) {
+        if (svgX >= m.colX[i] && svgX <= m.colX[i] + m.colW[i]) { col = i; break; }
+      }
+      if (col === -1) col = svgX < m.gridLeft ? 0 : state.cols.length - 1;
+      return { row, col };
+    }
+
+    /* =========================================================================
+       6. SMART ORTHOGONAL 90° ROUTER WITH ROUNDED CORNERS
+    ========================================================================= */
+    function simplifyOrthoPoints(pts) {
+      if (pts.length <= 2) return pts;
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const prev = out[out.length - 1];
+        if (Math.hypot(pts[i].x - prev.x, pts[i].y - prev.y) > 0.5) {
+          out.push(pts[i]);
+        }
+      }
+      if (out.length <= 2) return out;
+      const clean = [out[0]];
+      for (let i = 1; i < out.length - 1; i++) {
+        const a = clean[clean.length - 1];
+        const b = out[i];
+        const c = out[i + 1];
+        const sameX = Math.abs(a.x - b.x) < 0.8 && Math.abs(b.x - c.x) < 0.8;
+        const sameY = Math.abs(a.y - b.y) < 0.8 && Math.abs(b.y - c.y) < 0.8;
+        if (!sameX && !sameY) clean.push(b);
+      }
+      clean.push(out[out.length - 1]);
+      return clean;
+    }
+
+    function pointsToRoundedPath(pts, radius = 8) {
+      if (pts.length === 0) return '';
+      if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+      let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const d1 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        const d2 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const r = Math.min(radius, d1 / 2, d2 / 2);
+        if (r < 0.8) {
+          d += ` L ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+        } else {
+          const sx = p1.x + ((p0.x - p1.x) / d1) * r;
+          const sy = p1.y + ((p0.y - p1.y) / d1) * r;
+          const ex = p1.x + ((p2.x - p1.x) / d2) * r;
+          const ey = p1.y + ((p2.y - p1.y) / d2) * r;
+          d += ` L ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+        }
+      }
+      const last = pts[pts.length - 1];
+      d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+      return d;
+    }
+
+    function portDir(port) {
+      if (port === 'top')    return { x: 0, y: -1 };
+      if (port === 'right')  return { x: 1, y: 0 };
+      if (port === 'bottom') return { x: 0, y: 1 };
+      return { x: -1, y: 0 };
+    }
+
+    function computeOrthoPoints(p1, fp, p2, tp, bendOffset = 0, r1 = null, r2 = null) {
+      const STUB = 22;
+      const d1 = portDir(fp);
+      const d2 = portDir(tp);
+      const s1 = { x: p1.x + d1.x * STUB, y: p1.y + d1.y * STUB };
+      const s2 = { x: p2.x + d2.x * STUB, y: p2.y + d2.y * STUB };
+      const bo = Number(bendOffset) || 0;
+      let pts = [p1];
+
+      const isH1 = fp === 'left' || fp === 'right';
+      const isH2 = tp === 'left' || tp === 'right';
+
+      if (fp === 'right' && tp === 'left') {
+        if (Math.abs(p1.y - p2.y) < 3 && p2.x >= p1.x && bo === 0) {
+          pts.push(p2);
+        } else if (p2.x >= p1.x + 6) {
+          const midX = (p1.x + p2.x) / 2 + bo;
+          pts.push({ x: midX, y: p1.y }, { x: midX, y: p2.y }, p2);
+        } else {
+          // Wrap around cleanly above or below
+          const clearTop = Math.min(r1 ? r1.y : p1.y, r2 ? r2.y : p2.y) - 24;
+          const clearBot = Math.max(r1 ? r1.y + r1.h : p1.y, r2 ? r2.y + r2.h : p2.y) + 24;
+          const midY = (p1.y <= p2.y ? clearTop : clearBot) + bo;
+          pts.push(s1, { x: s1.x, y: midY }, { x: s2.x, y: midY }, s2, p2);
+        }
+      } else if (fp === 'left' && tp === 'right') {
+        if (Math.abs(p1.y - p2.y) < 3 && p2.x <= p1.x && bo === 0) {
+          pts.push(p2);
+        } else if (p2.x <= p1.x - 6) {
+          const midX = (p1.x + p2.x) / 2 + bo;
+          pts.push({ x: midX, y: p1.y }, { x: midX, y: p2.y }, p2);
+        } else {
+          const clearTop = Math.min(r1 ? r1.y : p1.y, r2 ? r2.y : p2.y) - 24;
+          const clearBot = Math.max(r1 ? r1.y + r1.h : p1.y, r2 ? r2.y + r2.h : p2.y) + 24;
+          const midY = (bo !== 0 ? (p1.y + p2.y) / 2 + bo : clearTop);
+          pts.push(s1, { x: s1.x, y: midY }, { x: s2.x, y: midY }, s2, p2);
+        }
+      } else if (fp === 'bottom' && tp === 'top') {
+        if (Math.abs(p1.x - p2.x) < 3 && p2.y >= p1.y && bo === 0) {
+          pts.push(p2);
+        } else if (p2.y >= p1.y + 6) {
+          const midY = (p1.y + p2.y) / 2 + bo;
+          pts.push({ x: p1.x, y: midY }, { x: p2.x, y: midY }, p2);
+        } else {
+          const clearRight = Math.max(r1 ? r1.x + r1.w : p1.x, r2 ? r2.x + r2.w : p2.x) + 26;
+          const midX = clearRight + bo;
+          pts.push(s1, { x: midX, y: s1.y }, { x: midX, y: s2.y }, s2, p2);
+        }
+      } else if (fp === 'top' && tp === 'bottom') {
+        if (Math.abs(p1.x - p2.x) < 3 && p2.y <= p1.y && bo === 0) {
+          pts.push(p2);
+        } else if (p2.y <= p1.y - 6) {
+          const midY = (p1.y + p2.y) / 2 + bo;
+          pts.push({ x: p1.x, y: midY }, { x: p2.x, y: midY }, p2);
+        } else {
+          const clearRight = Math.max(r1 ? r1.x + r1.w : p1.x, r2 ? r2.x + r2.w : p2.x) + 26;
+          const midX = clearRight + bo;
+          pts.push(s1, { x: midX, y: s1.y }, { x: midX, y: s2.y }, s2, p2);
+        }
+      } else if (fp === tp) {
+        // Same-side U-path
+        if (fp === 'right') {
+          const x = Math.max(p1.x, p2.x) + STUB + bo;
+          pts.push({ x, y: p1.y }, { x, y: p2.y }, p2);
+        } else if (fp === 'left') {
+          const x = Math.min(p1.x, p2.x) - STUB + bo;
+          pts.push({ x, y: p1.y }, { x, y: p2.y }, p2);
+        } else if (fp === 'bottom') {
+          const y = Math.max(p1.y, p2.y) + STUB + bo;
+          pts.push({ x: p1.x, y }, { x: p2.x, y }, p2);
+        } else {
+          const y = Math.min(p1.y, p2.y) - STUB + bo;
+          pts.push({ x: p1.x, y }, { x: p2.x, y }, p2);
+        }
+      } else {
+        // Perpendicular (8 combinations)
+        if (isH1 && !isH2) {
+          const facesX = (fp === 'right' && p2.x >= p1.x + 8) || (fp === 'left' && p2.x <= p1.x - 8);
+          const facesY = (tp === 'top' && p1.y <= p2.y - 8) || (tp === 'bottom' && p1.y >= p2.y + 8);
+          if (facesX && facesY && bo === 0) {
+            pts.push({ x: p2.x, y: p1.y }, p2);
+          } else {
+            pts.push(s1, { x: s1.x, y: s2.y + bo }, { x: p2.x, y: s2.y + bo }, p2);
+          }
+        } else if (!isH1 && isH2) {
+          const facesY = (fp === 'bottom' && p2.y >= p1.y + 8) || (fp === 'top' && p2.y <= p1.y - 8);
+          const facesX = (tp === 'left' && p1.x <= p2.x - 8) || (tp === 'right' && p1.x >= p2.x + 8);
+          if (facesX && facesY && bo === 0) {
+            pts.push({ x: p1.x, y: p2.y }, p2);
+          } else {
+            pts.push(s1, { x: s2.x + bo, y: s1.y }, { x: s2.x + bo, y: p2.y }, p2);
+          }
+        } else {
+          pts.push(s1, { x: s1.x, y: s2.y }, s2, p2);
+        }
+      }
+
+      return simplifyOrthoPoints(pts);
+    }
+
+    function pointAtPolylineFraction(pts, frac) {
+      if (pts.length === 0) return { x: 0, y: 0 };
+      if (pts.length === 1) return pts[0];
+      let total = 0;
+      const lens = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const l = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        lens.push(l);
+        total += l;
+      }
+      if (total < 1) return pts[0];
+      const target = Math.max(0, Math.min(1, frac)) * total;
+      let acc = 0;
+      for (let i = 0; i < lens.length; i++) {
+        if (acc + lens[i] >= target) {
+          const t = lens[i] < 0.001 ? 0 : (target - acc) / lens[i];
+          return {
+            x: pts[i].x + (pts[i + 1].x - pts[i].x) * t,
+            y: pts[i].y + (pts[i + 1].y - pts[i].y) * t
+          };
+        }
+        acc += lens[i];
+      }
+      return pts[pts.length - 1];
+    }
+
+    function computeEdgeGeometry(edge, m) {
+      const fn = state.nodes.find(n => n.id === edge.from);
+      const tn = state.nodes.find(n => n.id === edge.to);
+      if (!fn || !tn) return null;
+      const r1 = getNodeRect(fn, m);
+      const r2 = getNodeRect(tn, m);
+      const p1 = getPortPoint(r1, edge.fromPort || 'right');
+      const p2 = getPortPoint(r2, edge.toPort || 'left');
+      const pts = computeOrthoPoints(p1, edge.fromPort || 'right', p2, edge.toPort || 'left', edge.bendOffset || 0, r1, r2);
+      const d = pointsToRoundedPath(pts, 8);
+      const midPt = pointAtPolylineFraction(pts, 0.5);
+      const labelPt = pointAtPolylineFraction(pts, edge.labelPos ?? 0.5);
+      return { pts, d, midPt, labelPt, p1, p2 };
+    }
+
+    /* =========================================================================
+       7. SVG HELPERS & RENDERING
+    ========================================================================= */
+    function elSVG(tag, attrs = {}, parent = null) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+      }
+      if (parent) parent.appendChild(node);
+      return node;
+    }
+
+    function appendMultilineText(parent, text, x, y, opts) {
+      const fontSize = opts.fontSize || 11.5;
+      const fontWeight = opts.fontWeight || '500';
+      const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif';
+      const lineHeight = opts.lineHeight || fontSize * 1.28;
+      const fontStr = `${fontWeight} ${fontSize}px ${fontFamily}`;
+      const lines = wrapText(text, opts.maxWidth || 120, fontStr);
+      const anchor = opts.align === 'left' ? 'start' : opts.align === 'right' ? 'end' : 'middle';
+      const totalH = lines.length * lineHeight;
+      const startY = opts.valign === 'top' ? y + fontSize * 0.9 : y - totalH / 2 + fontSize * 0.85;
+
+      const t = elSVG('text', {
+        x,
+        y: startY,
+        'text-anchor': anchor,
+        'font-family': fontFamily,
+        'font-size': fontSize,
+        'font-weight': fontWeight,
+        fill: opts.fill || '#0F172A',
+        'pointer-events': 'none'
+      }, parent);
+
+      for (let i = 0; i < lines.length; i++) {
+        elSVG('tspan', {
+          x,
+          dy: i === 0 ? 0 : lineHeight
+        }, t).textContent = lines[i] === '' ? '\u00A0' : lines[i];
+      }
+      return t;
+    }
+
+    function buildShapeElement(node, rect, pal, parent) {
+      const c = pal.colors[node.color] || pal.colors.blue;
+      const x = rect.x, y = rect.y, w = rect.w, h = rect.h;
+
+      if (node.type === 'process') {
+        return elSVG('rect', {
+          x, y, width: w, height: h, rx: 7, ry: 7,
+          fill: c.fill, stroke: c.stroke, 'stroke-width': 1.75,
+          class: 'node-outline'
+        }, parent);
+      }
+      if (node.type === 'decision') {
+        const pts = `${rect.cx},${y} ${x + w},${rect.cy} ${rect.cx},${y + h} ${x},${rect.cy}`;
+        return elSVG('polygon', {
+          points: pts,
+          fill: c.fill, stroke: c.stroke, 'stroke-width': 1.75,
+          'stroke-linejoin': 'round',
+          class: 'node-outline'
+        }, parent);
+      }
+      if (node.type === 'document') {
+        const wave = Math.min(12, h * 0.22);
+        const by = y + h - wave;
+        const d = `M ${x} ${y} L ${x + w} ${y} L ${x + w} ${by} ` +
+          `C ${x + w * 0.72} ${by - wave * 0.85}, ${x + w * 0.56} ${y + h + wave * 0.4}, ${x + w * 0.45} ${by + wave * 0.2} ` +
+          `C ${x + w * 0.28} ${by - wave * 0.4}, ${x + w * 0.14} ${y + h + wave * 0.35}, ${x} ${by + wave * 0.25} Z`;
+        return elSVG('path', {
+          d,
+          fill: c.fill, stroke: c.stroke, 'stroke-width': 1.75,
+          'stroke-linejoin': 'round',
+          class: 'node-outline'
+        }, parent);
+      }
+      if (node.type === 'terminator') {
+        return elSVG('rect', {
+          x, y, width: w, height: h, rx: h / 2, ry: h / 2,
+          fill: c.fill, stroke: c.stroke, 'stroke-width': 1.75,
+          class: 'node-outline'
+        }, parent);
+      }
+      // note
+      return elSVG('rect', {
+        x, y, width: w, height: h, rx: 5, ry: 5,
+        fill: 'transparent',
+        stroke: 'transparent',
+        'stroke-width': 1.2,
+        'stroke-dasharray': '4 3',
+        class: 'node-outline note-hit'
+      }, parent);
+    }
+
+    function appendDefs(svg, pal, idPrefix = '') {
+      const defs = elSVG('defs', {}, svg);
+      // Soft drop shadow for the sheet
+      if (idPrefix === '') {
+        const filter = elSVG('filter', { id: 'sheet-shadow', x: '-4%', y: '-4%', width: '108%', height: '112%' }, defs);
+        elSVG('feDropShadow', {
+          dx: 0, dy: 8, stdDeviation: 14,
+          'flood-color': theme === 'dark' ? '#000000' : '#0F172A',
+          'flood-opacity': theme === 'dark' ? '0.45' : '0.12'
+        }, filter);
+      }
+
+      for (const ck of COLOR_KEYS) {
+        const col = pal.colors[ck].edge;
+        const m = elSVG('marker', {
+          id: `${idPrefix}arrow-${ck}`,
+          viewBox: '0 0 10 10',
+          refX: 8.5,
+          refY: 5,
+          markerWidth: 6.5,
+          markerHeight: 6.5,
+          orient: 'auto-start-reverse'
+        }, defs);
+        elSVG('path', { d: 'M 0 1.2 L 9.2 5 L 0 8.8 z', fill: col }, m);
+      }
+    }
+
+    function renderDiagramInto(svg, opts = {}) {
+      const isExport = Boolean(opts.export);
+      const pal = getPalette();
+      const m = computeGridMetrics();
+      const idPrefix = isExport ? 'exp-' : '';
+
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      appendDefs(svg, pal, idPrefix);
+
+      const contentRoot = isExport ? svg : elSVG('g', {
+        id: 'viewport-transform',
+        transform: `translate(${view.x.toFixed(2)}, ${view.y.toFixed(2)}) scale(${view.scale.toFixed(4)})`
+      }, svg);
+
+      const topY = isExport ? HEADER_HEIGHT : HEADER_HEIGHT + COL_BAR_HEIGHT;
+      const yShift = isExport ? -COL_BAR_HEIGHT : 0;
+
+      // Sheet background
+      const sheetGroup = elSVG('g', { id: isExport ? 'exp-sheet' : 'sheet-group' }, contentRoot);
+      elSVG('rect', {
+        x: 0, y: 0,
+        width: m.totalW,
+        height: isExport ? m.totalH - COL_BAR_HEIGHT : m.totalH,
+        rx: isExport ? 0 : 4,
+        fill: pal.sheetBg,
+        stroke: pal.sheetBorder,
+        'stroke-width': 1.25,
+        filter: isExport ? undefined : 'url(#sheet-shadow)'
+      }, sheetGroup);
+
+      // Header bar (PIC | ACTIVITIES)
+      const hdr = pal.headers[state.headerColor] || pal.headers.mint;
+      elSVG('rect', {
+        x: 0, y: 0, width: m.totalW, height: m.headerH,
+        fill: hdr.bg, stroke: hdr.border, 'stroke-width': 1
+      }, sheetGroup);
+      elSVG('line', {
+        x1: m.picW, y1: 0, x2: m.picW, y2: m.headerH,
+        stroke: hdr.border, 'stroke-width': 1.2
+      }, sheetGroup);
+      appendMultilineText(sheetGroup, state.leftHeader || 'PIC', 14, m.headerH / 2, {
+        fontSize: 13.5, fontWeight: '700', fill: hdr.text, align: 'left', maxWidth: m.picW - 24
+      });
+      appendMultilineText(sheetGroup, state.rightHeader || 'ACTIVITIES', m.picW + 18, m.headerH / 2, {
+        fontSize: 13.5, fontWeight: '700', fill: hdr.text, align: 'left', maxWidth: 400
+      });
+
+      // Column headers strip (interactive only)
+      if (!isExport) {
+        const colBarG = elSVG('g', { id: 'col-controls-layer' }, sheetGroup);
+        elSVG('rect', {
+          x: 0, y: m.headerH, width: m.totalW, height: m.colBarH,
+          fill: pal.colBarBg, stroke: pal.gridStrong, 'stroke-width': 1
+        }, colBarG);
+        elSVG('text', {
+          x: m.picW / 2, y: m.headerH + m.colBarH / 2 + 3.5,
+          'text-anchor': 'middle', 'font-size': 10, 'font-weight': '600',
+          fill: pal.colBarText, 'letter-spacing': '0.06em'
+        }, colBarG).textContent = `${state.rows.length} ROWS × ${state.cols.length} COLS`;
+
+        for (let ci = 0; ci < state.cols.length; ci++) {
+          const cx = m.colX[ci];
+          const cw = m.colW[ci];
+          const cg = elSVG('g', { class: 'svg-col-zone', 'data-col': ci }, colBarG);
+          elSVG('rect', {
+            x: cx, y: m.headerH, width: cw, height: m.colBarH,
+            fill: 'transparent', stroke: pal.gridLine, 'stroke-width': 0.75
+          }, cg);
+          elSVG('text', {
+            x: cx + cw / 2, y: m.headerH + m.colBarH / 2 + 3.5,
+            'text-anchor': 'middle', 'font-size': 10, 'font-weight': '500',
+            fill: pal.colBarText, 'pointer-events': 'none'
+          }, cg).textContent = `C${ci + 1}`;
+
+          // Hover controls: +←, +→, ×
+          const ctrl = elSVG('g', { class: 'svg-col-ctrl' }, cg);
+          makeMiniSvgBtn(ctrl, cx + 6, m.headerH + 4, '+←', 'Insert column left', pal, () => addCol(ci));
+          makeMiniSvgBtn(ctrl, cx + cw - 42, m.headerH + 4, '+→', 'Insert column right', pal, () => addCol(ci + 1));
+          makeMiniSvgBtn(ctrl, cx + cw - 19, m.headerH + 4, '×', 'Delete column', pal, () => deleteCol(ci), true);
+        }
+      }
+
+      // Swimlane rows background + PIC cells + Grid lines
+      const gridG = elSVG('g', { transform: yShift ? `translate(0,${yShift})` : undefined }, sheetGroup);
+      for (let ri = 0; ri < state.rows.length; ri++) {
+        const row = state.rows[ri];
+        const ry = m.rowY[ri];
+        const rh = m.rowH[ri];
+        const isSelRow = !isExport && selection && selection.kind === 'row' && selection.id === row.id;
+
+        const rg = elSVG('g', {
+          class: isExport ? '' : ('svg-row-zone' + (isSelRow ? ' selected' : '')),
+          'data-row-id': row.id,
+          'data-row-idx': ri
+        }, gridG);
+
+        // Row tint band
+        const tint = pal.rowTints[row.tint || 'none'] || 'transparent';
+        elSVG('rect', {
+          x: m.picW, y: ry, width: m.totalW - m.picW, height: rh,
+          fill: tint === 'transparent' ? pal.sheetBg : tint,
+          'data-cell-bg': '1'
+        }, rg);
+
+        // PIC cell
+        elSVG('rect', {
+          x: 0, y: ry, width: m.picW, height: rh,
+          fill: isSelRow ? (theme === 'dark' ? '#172842' : '#E0F2FE') : pal.picBg,
+          stroke: pal.gridStrong,
+          'stroke-width': 1,
+          style: isExport ? '' : 'cursor:pointer'
+        }, rg);
+
+        // PIC Title & Subtitle
+        const titleFont = `700 12.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+        const titleLines = wrapText(row.title || 'Role', m.picW - 24, titleFont);
+        const subFont = `400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+        const subLines = row.subtitle ? wrapText(row.subtitle, m.picW - 24, subFont) : [];
+        const tH = titleLines.length * 15;
+        const sH = subLines.length * 13;
+        const blockH = tH + (subLines.length ? 4 + sH : 0);
+        const startY = ry + Math.max(18, (rh - blockH) / 2) + 11;
+
+        const tEl = elSVG('text', {
+          x: 12, y: startY, 'font-size': 12.5, 'font-weight': '700',
+          fill: pal.picTitle, 'pointer-events': 'none'
+        }, rg);
+        titleLines.forEach((ln, idx) => {
+          elSVG('tspan', { x: 12, dy: idx === 0 ? 0 : 15 }, tEl).textContent = ln;
+        });
+
+        if (subLines.length) {
+          const sEl = elSVG('text', {
+            x: 12, y: startY + tH + 3, 'font-size': 10.5, 'font-weight': '400',
+            fill: pal.picSub, 'pointer-events': 'none'
+          }, rg);
+          subLines.forEach((ln, idx) => {
+            elSVG('tspan', { x: 12, dy: idx === 0 ? 0 : 13 }, sEl).textContent = ln;
+          });
+        }
+
+        // Bottom horizontal divider
+        elSVG('line', {
+          x1: 0, y1: ry + rh, x2: m.totalW, y2: ry + rh,
+          stroke: pal.gridStrong, 'stroke-width': 1
+        }, rg);
+
+        // Hover row controls inside PIC cell
+        if (!isExport) {
+          const rCtrl = elSVG('g', { class: 'svg-row-ctrl' }, rg);
+          const bx = m.picW - 102;
+          const by = ry + 6;
+          makeMiniSvgBtn(rCtrl, bx,      by, '+↑', 'Insert row above', pal, () => addRow(ri));
+          makeMiniSvgBtn(rCtrl, bx + 22, by, '+↓', 'Insert row below', pal, () => addRow(ri + 1));
+          makeMiniSvgBtn(rCtrl, bx + 44, by, '▲',  'Move row up', pal, () => moveRow(ri, -1));
+          makeMiniSvgBtn(rCtrl, bx + 63, by, '▼',  'Move row down', pal, () => moveRow(ri, 1));
+          makeMiniSvgBtn(rCtrl, bx + 82, by, '×',  'Delete row', pal, () => deleteRow(ri), true);
+
+          // Row height drag handle
+          elSVG('line', {
+            x1: 0, y1: ry + rh, x2: m.totalW, y2: ry + rh,
+            stroke: 'transparent', 'stroke-width': 8,
+            class: 'svg-row-resizer', 'data-resize-row': ri
+          }, rg);
+        }
+      }
+
+      // Vertical column grid lines
+      if (state.showGrid !== false) {
+        for (let ci = 0; ci < state.cols.length; ci++) {
+          const gx = m.colX[ci] + m.colW[ci];
+          elSVG('line', {
+            x1: gx, y1: m.gridTop, x2: gx, y2: m.gridBottom,
+            stroke: pal.gridLine, 'stroke-width': 1, 'pointer-events': 'none'
+          }, gridG);
+        }
+      }
+
+      // Column right-edge resize handles (interactive)
+      if (!isExport) {
+        // PIC column resize divider
+        elSVG('line', {
+          x1: m.picW, y1: m.headerH, x2: m.picW, y2: m.gridBottom,
+          stroke: 'transparent', 'stroke-width': 8,
+          class: 'svg-col-resizer', 'data-resize-pic': '1'
+        }, gridG);
+        for (let ci = 0; ci < state.cols.length; ci++) {
+          const gx = m.colX[ci] + m.colW[ci];
+          elSVG('line', {
+            x1: gx, y1: m.headerH, x2: gx, y2: m.gridBottom,
+            stroke: 'transparent', 'stroke-width': 8,
+            class: 'svg-col-resizer', 'data-resize-col': ci
+          }, gridG);
+        }
+      }
+
+      // Edges layer (rendered beneath nodes so arrows tuck cleanly behind shapes)
+      const edgesG = elSVG('g', { id: isExport ? 'exp-edges' : 'edges-layer', transform: yShift ? `translate(0,${yShift})` : undefined }, sheetGroup);
+      for (const edge of state.edges) {
+        const geom = computeEdgeGeometry(edge, m);
+        if (!geom) continue;
+        const cKey = pal.colors[edge.color] ? edge.color : 'blue';
+        const strokeColor = pal.colors[cKey].edge;
+        const isSel = !isExport && selection && selection.kind === 'edge' && selection.id === edge.id;
+
+        const eg = elSVG('g', {
+          class: isExport ? '' : 'svg-edge-group',
+          'data-edge-id': edge.id
+        }, edgesG);
+
+        if (!isExport) {
+          elSVG('path', {
+            d: geom.d, fill: 'none', stroke: isSel ? pal.selection : 'transparent',
+            'stroke-width': isSel ? 7 : 13, 'stroke-opacity': isSel ? 0.25 : 0,
+            'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+          }, eg);
+        }
+
+        elSVG('path', {
+          d: geom.d,
+          fill: 'none',
+          stroke: strokeColor,
+          'stroke-width': isSel ? 2.4 : 1.75,
+          'stroke-dasharray': edge.dashed ? '6 4' : undefined,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+          'marker-end': `url(#${idPrefix}arrow-${cKey})`,
+          'pointer-events': 'none'
+        }, eg);
+
+        if (edge.label) {
+          const lf = `600 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+          const lw = Math.max(24, measureTextWidth(edge.label, lf) + 10);
+          elSVG('rect', {
+            x: geom.labelPt.x - lw / 2,
+            y: geom.labelPt.y - 9,
+            width: lw, height: 18, rx: 4,
+            fill: pal.labelBg,
+            'fill-opacity': 0.94,
+            stroke: isSel ? pal.selection : 'none',
+            'stroke-width': 1
+          }, eg);
+          elSVG('text', {
+            x: geom.labelPt.x, y: geom.labelPt.y + 3.5,
+            'text-anchor': 'middle',
+            'font-size': 10.5, 'font-weight': '600',
+            fill: strokeColor,
+            'pointer-events': 'none'
+          }, eg).textContent = edge.label;
+        }
+
+        if (isSel) {
+          const mx = geom.midPt.x, my = geom.midPt.y;
+          elSVG('polygon', {
+            points: `${mx},${my - 7} ${mx + 7},${my} ${mx},${my + 7} ${mx - 7},${my}`,
+            fill: pal.selection, stroke: '#FFFFFF', 'stroke-width': 1.5,
+            class: 'svg-bend-handle', 'data-bend-edge': edge.id
+          }, eg);
+        }
+      }
+
+      // Nodes layer
+      const nodesG = elSVG('g', { id: isExport ? 'exp-nodes' : 'nodes-layer', transform: yShift ? `translate(0,${yShift})` : undefined }, sheetGroup);
+      for (const node of state.nodes) {
+        const rect = getNodeRect(node, m);
+        const c = pal.colors[node.color] || pal.colors.blue;
+        const isSel = !isExport && selection && selection.kind === 'node' && selection.id === node.id;
+
+        const ng = elSVG('g', {
+          class: isExport ? '' : ('svg-node' + (isSel ? ' selected' : '') + (tool === 'pan' || spaceHeld ? ' tool-pan' : '')),
+          'data-node-id': node.id
+        }, nodesG);
+
+        buildShapeElement(node, rect, pal, ng);
+
+        // Text
+        const textPadX = node.type === 'decision' ? rect.w * 0.23 : node.type === 'note' ? 6 : 10;
+        const textX = node.align === 'left' ? rect.x + textPadX : node.align === 'right' ? rect.x + rect.w - textPadX : rect.cx;
+        const textY = node.type === 'document' ? rect.cy - 4 : rect.cy;
+        const fs = node.type === 'note' ? 10 : node.type === 'terminator' ? 11 : (node.text.length > 68 ? 9.5 : 10.5);
+        appendMultilineText(ng, node.text || '', textX, textY, {
+          fontSize: fs,
+          fontWeight: node.bold === false ? '400' : (node.type === 'note' ? '400' : '600'),
+          fill: node.type === 'note' ? pal.noteText : c.text,
+          align: node.align || (node.type === 'note' ? 'left' : 'center'),
+          maxWidth: Math.max(30, rect.w - textPadX * 2)
+        });
+
+        // Selection ring + resize handles + port handles
+        if (!isExport) {
+          if (isSel) {
+            elSVG('rect', {
+              x: rect.x - 4, y: rect.y - 4, width: rect.w + 8, height: rect.h + 8,
+              rx: 6, fill: 'none', stroke: pal.selection, 'stroke-width': 1.5,
+              'stroke-dasharray': '4 3', 'pointer-events': 'none'
+            }, ng);
+            const corners = [
+              ['nw', rect.x - 4, rect.y - 4],
+              ['ne', rect.x + rect.w + 4, rect.y - 4],
+              ['se', rect.x + rect.w + 4, rect.y + rect.h + 4],
+              ['sw', rect.x - 4, rect.y + rect.h + 4]
+            ];
+            for (const [ck, hx, hy] of corners) {
+              elSVG('rect', {
+                x: hx - 4, y: hy - 4, width: 8, height: 8, rx: 2,
+                fill: '#FFFFFF', stroke: pal.selection, 'stroke-width': 1.6,
+                class: 'svg-resize-handle', 'data-corner': ck, 'data-node-id': node.id
+              }, ng);
+            }
+          }
+
+          if (node.type !== 'note') {
+            for (const port of PORTS) {
+              const pt = getPortPoint(rect, port);
+              elSVG('circle', {
+                cx: pt.x, cy: pt.y, r: 5,
+                fill: '#FFFFFF', stroke: pal.selection, 'stroke-width': 1.8,
+                class: 'port-dot',
+                'data-port-node': node.id,
+                'data-port': port
+              }, ng);
+            }
+          }
+        }
+      }
+
+      // Interactive overlays: on-canvas + Add Row / + Add Column strips, guides, live edge preview
+      if (!isExport) {
+        // Bottom + Add Row strip
+        const addRowG = elSVG('g', { class: 'svg-add-strip', id: 'canvas-add-row' }, contentRoot);
+        elSVG('rect', {
+          x: 0, y: m.gridBottom + 10, width: m.totalW, height: ADD_STRIP_SIZE, rx: 6,
+          fill: pal.addStripBg, opacity: 0.72, class: 'strip-bg',
+          stroke: pal.addStripBorder, 'stroke-width': 1.3, 'stroke-dasharray': '5 4'
+        }, addRowG);
+        elSVG('text', {
+          x: m.picW / 2, y: m.gridBottom + 10 + ADD_STRIP_SIZE / 2 + 4,
+          'text-anchor': 'middle', 'font-size': 12, 'font-weight': '600',
+          fill: pal.addStripText, 'pointer-events': 'none'
+        }, addRowG).textContent = '+ Add Swimlane Row';
+        elSVG('text', {
+          x: m.picW + (m.totalW - m.picW) / 2, y: m.gridBottom + 10 + ADD_STRIP_SIZE / 2 + 4,
+          'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': '500',
+          fill: pal.addStripText, 'pointer-events': 'none', opacity: 0.8
+        }, addRowG).textContent = '+ Click to append a new row below';
+
+        // Right + Add Column strip
+        const addColG = elSVG('g', { class: 'svg-add-strip', id: 'canvas-add-col' }, contentRoot);
+        elSVG('rect', {
+          x: m.gridRight + 10, y: 0, width: ADD_STRIP_SIZE, height: m.totalH, rx: 6,
+          fill: pal.addStripBg, opacity: 0.72, class: 'strip-bg',
+          stroke: pal.addStripBorder, 'stroke-width': 1.3, 'stroke-dasharray': '5 4'
+        }, addColG);
+        const cx = m.gridRight + 10 + ADD_STRIP_SIZE / 2;
+        const cy = m.totalH / 2;
+        elSVG('text', {
+          x: cx, y: cy + 4,
+          'text-anchor': 'middle', 'font-size': 12, 'font-weight': '600',
+          fill: pal.addStripText, 'pointer-events': 'none',
+          transform: `rotate(-90 ${cx} ${cy})`
+        }, addColG).textContent = '+ Add Activity Column';
+
+        // Snap guides layer
+        elSVG('g', { id: 'guides-layer', 'pointer-events': 'none' }, contentRoot);
+        // Live connecting preview layer
+        elSVG('g', { id: 'preview-layer', 'pointer-events': 'none' }, contentRoot);
+      }
+
+      if (isExport) {
+        svg.setAttribute('xmlns', SVG_NS);
+        svg.setAttribute('width', m.totalW);
+        svg.setAttribute('height', m.totalH - COL_BAR_HEIGHT);
+        svg.setAttribute('viewBox', `0 0 ${m.totalW} ${m.totalH - COL_BAR_HEIGHT}`);
+      }
+    }
+
+    function makeMiniSvgBtn(parent, x, y, text, title, pal, onClick, isDanger = false) {
+      const w = text.length > 1 ? 20 : 17;
+      const g = elSVG('g', { style: 'cursor:pointer' }, parent);
+      const ti = elSVG('title', {}, g);
+      ti.textContent = title;
+      elSVG('rect', {
+        x, y, width: w, height: 16, rx: 3.5,
+        fill: isDanger ? (theme === 'dark' ? '#461726' : '#FEE2E2') : (theme === 'dark' ? '#1E293B' : '#FFFFFF'),
+        stroke: isDanger ? (theme === 'dark' ? '#F87171' : '#EF4444') : pal.gridStrong,
+        'stroke-width': 1
+      }, g);
+      elSVG('text', {
+        x: x + w / 2, y: y + 11.5,
+        'text-anchor': 'middle', 'font-size': 9.5, 'font-weight': '600',
+        fill: isDanger ? (theme === 'dark' ? '#FCA5A5' : '#DC2626') : pal.picTitle,
+        'pointer-events': 'none'
+      }, g).textContent = text;
+      g.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+      g.addEventListener('click', (e) => { e.stopPropagation(); onClick(); });
+      return g;
+    }
+
+    function renderCanvas() {
+      const svg = document.getElementById('diagram-svg');
+      renderDiagramInto(svg, { export: false });
+      updateZoomReadout();
+    }
+
+    function renderAll() {
+      document.getElementById('diagram-title-input').value = state.title || 'Untitled';
+      renderCanvas();
+      renderInspector();
+    }
+
+    /* =========================================================================
+       8. VIEWPORT PAN / ZOOM / FIT
+    ========================================================================= */
+    function updateTransformOnly() {
+      const g = document.getElementById('viewport-transform');
+      if (g) g.setAttribute('transform', `translate(${view.x.toFixed(2)}, ${view.y.toFixed(2)}) scale(${view.scale.toFixed(4)})`);
+      updateZoomReadout();
+    }
+
+    function updateZoomReadout() {
+      const el = document.getElementById('btn-zoom-readout');
+      if (el) el.textContent = `${Math.round(view.scale * 100)}%`;
+    }
+
+    function fitToView() {
+      const vp = document.getElementById('viewport');
+      const rect = vp.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 20) return;
+      const m = computeGridMetrics();
+      const pad = 28;
+      const w = m.totalW + ADD_STRIP_SIZE + 14;
+      const h = m.totalH + ADD_STRIP_SIZE + 14;
+      const scale = Math.max(0.18, Math.min(1.25, Math.min((rect.width - pad * 2) / w, (rect.height - pad * 2) / h)));
+      view.scale = scale;
+      view.x = Math.max(pad, (rect.width - w * scale) / 2);
+      view.y = Math.max(pad, (rect.height - h * scale) / 2);
+      updateTransformOnly();
+    }
+
+    function zoomAt(factor, clientX, clientY) {
+      const vp = document.getElementById('viewport').getBoundingClientRect();
+      const mx = (clientX ?? (vp.left + vp.width / 2)) - vp.left;
+      const my = (clientY ?? (vp.top + vp.height / 2)) - vp.top;
+      const next = Math.max(0.15, Math.min(2.6, view.scale * factor));
+      const worldX = (mx - view.x) / view.scale;
+      const worldY = (my - view.y) / view.scale;
+      view.scale = next;
+      view.x = mx - worldX * next;
+      view.y = my - worldY * next;
+      updateTransformOnly();
+    }
+
+    function clientToSvg(clientX, clientY) {
+      const vp = document.getElementById('viewport').getBoundingClientRect();
+      return {
+        x: (clientX - vp.left - view.x) / view.scale,
+        y: (clientY - vp.top - view.y) / view.scale
+      };
+    }
+
+    /* =========================================================================
+       9. STRUCTURAL ROW & COLUMN OPERATIONS
+    ========================================================================= */
+    function addRow(atIndex = state.rows.length) {
+      pushUndo();
+      const idx = Math.max(0, Math.min(state.rows.length, atIndex));
+      const newRow = {
+        id: uid('row'),
+        title: `Team ${state.rows.length + 1}`,
+        subtitle: 'PIC Name',
+        height: DEFAULT_ROW_H,
+        tint: 'none'
+      };
+      state.rows.splice(idx, 0, newRow);
+      for (const n of state.nodes) {
+        if (n.row >= idx) n.row += 1;
+      }
+      selection = { kind: 'row', id: newRow.id };
+      renderAll();
+      scheduleSave();
+      showToast(`Added row ${idx + 1} (${state.rows.length} rows total)`);
+    }
+
+    function deleteRow(index) {
+      if (state.rows.length <= 1) {
+        showToast('At least 1 row is required');
+        return;
+      }
+      pushUndo();
+      const removed = state.rows[index];
+      const removedNodeIds = new Set(state.nodes.filter(n => n.row === index).map(n => n.id));
+      state.rows.splice(index, 1);
+      state.nodes = state.nodes.filter(n => n.row !== index);
+      for (const n of state.nodes) {
+        if (n.row > index) n.row -= 1;
+      }
+      state.edges = state.edges.filter(e => !removedNodeIds.has(e.from) && !removedNodeIds.has(e.to));
+      if (selection && selection.id === removed.id) selection = null;
+      clearInvalidSelection();
+      renderAll();
+      scheduleSave();
+      showToast(`Deleted row "${removed.title}" (${MOD}Z to undo)`);
+    }
+
+    function moveRow(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= state.rows.length) return;
+      pushUndo();
+      const tmp = state.rows[index];
+      state.rows[index] = state.rows[target];
+      state.rows[target] = tmp;
+      for (const n of state.nodes) {
+        if (n.row === index) n.row = target;
+        else if (n.row === target) n.row = index;
+      }
+      renderAll();
+      scheduleSave();
+    }
+
+    function addCol(atIndex = state.cols.length) {
+      pushUndo();
+      const idx = Math.max(0, Math.min(state.cols.length, atIndex));
+      state.cols.splice(idx, 0, { id: uid('col'), width: DEFAULT_COL_W });
+      for (const n of state.nodes) {
+        if (n.col >= idx) n.col += 1;
+      }
+      renderAll();
+      scheduleSave();
+      showToast(`Added column C${idx + 1} (${state.cols.length} columns total)`);
+    }
+
+    function deleteCol(index) {
+      if (state.cols.length <= 1) {
+        showToast('At least 1 column is required');
+        return;
+      }
+      pushUndo();
+      const removedNodeIds = new Set(state.nodes.filter(n => n.col === index).map(n => n.id));
+      state.cols.splice(index, 1);
+      state.nodes = state.nodes.filter(n => n.col !== index);
+      for (const n of state.nodes) {
+        if (n.col > index) n.col -= 1;
+      }
+      state.edges = state.edges.filter(e => !removedNodeIds.has(e.from) && !removedNodeIds.has(e.to));
+      clearInvalidSelection();
+      renderAll();
+      scheduleSave();
+      showToast(`Deleted column C${index + 1} (${MOD}Z to undo)`);
+    }
+
+    function createNodeAtCell(row, col, type = 'process', color = null, openEditor = false) {
+      pushUndo();
+      const def = NODE_DEFAULTS[type] || NODE_DEFAULTS.process;
+      const node = {
+        id: uid('n'),
+        type,
+        row: Math.max(0, Math.min(state.rows.length - 1, row)),
+        col: Math.max(0, Math.min(state.cols.length - 1, col)),
+        offsetX: 0,
+        offsetY: 0,
+        width: def.width,
+        height: def.height,
+        text: def.text,
+        color: color || def.color,
+        align: def.align,
+        bold: def.bold
+      };
+      state.nodes.push(node);
+      selection = { kind: 'node', id: node.id };
+      renderAll();
+      scheduleSave();
+      if (openEditor) setTimeout(() => openInlineNodeEditor(node.id), 20);
+      return node;
+    }
+
+    function duplicateSelectedNode() {
+      if (!selection || selection.kind !== 'node') return;
+      const src = state.nodes.find(n => n.id === selection.id);
+      if (!src) return;
+      pushUndo();
+      const copy = clone(src);
+      copy.id = uid('n');
+      copy.offsetX = (copy.offsetX || 0) + 18;
+      copy.offsetY = (copy.offsetY || 0) + 18;
+      state.nodes.push(copy);
+      selection = { kind: 'node', id: copy.id };
+      renderAll();
+      scheduleSave();
+      showToast('Duplicated shape');
+    }
+
+    function deleteSelection() {
+      if (!selection) return;
+      if (selection.kind === 'node') {
+        pushUndo();
+        const id = selection.id;
+        state.nodes = state.nodes.filter(n => n.id !== id);
+        state.edges = state.edges.filter(e => e.from !== id && e.to !== id);
+        selection = null;
+        renderAll();
+        scheduleSave();
+        showToast('Deleted shape');
+      } else if (selection.kind === 'edge') {
+        pushUndo();
+        const id = selection.id;
+        state.edges = state.edges.filter(e => e.id !== id);
+        selection = null;
+        renderAll();
+        scheduleSave();
+        showToast('Deleted arrow');
+      } else if (selection.kind === 'row') {
+        const idx = state.rows.findIndex(r => r.id === selection.id);
+        if (idx >= 0) deleteRow(idx);
+      }
+    }
+
+    /* =========================================================================
+       10. INLINE EDITING (NODES, EDGES, PIC CELLS)
+    ========================================================================= */
+    let activeEditorCommit = null;
+
+    function closeInlineEditors(commit = true) {
+      if (activeEditorCommit) {
+        const fn = activeEditorCommit;
+        activeEditorCommit = null;
+        fn(commit);
+      }
+      document.getElementById('inline-editor-wrap').classList.add('hidden');
+      document.getElementById('pic-editor-popover').classList.add('hidden');
+    }
+
+    function openInlineNodeEditor(nodeId) {
+      closeInlineEditors(true);
+      const node = state.nodes.find(n => n.id === nodeId);
+      if (!node) return;
+      const m = computeGridMetrics();
+      const rect = getNodeRect(node, m);
+      const wrap = document.getElementById('inline-editor-wrap');
+      const ta = document.getElementById('inline-editor');
+      const pal = getPalette();
+      const col = pal.colors[node.color] || pal.colors.blue;
+
+      const left = rect.x * view.scale + view.x;
+      const top = rect.y * view.scale + view.y;
+      const w = Math.max(110, rect.w * view.scale);
+      const h = Math.max(44, rect.h * view.scale);
+
+      wrap.style.left = `${left}px`;
+      wrap.style.top = `${top}px`;
+      wrap.classList.remove('hidden');
+
+      ta.value = node.text || '';
+      ta.style.width = `${w}px`;
+      ta.style.height = `${h}px`;
+      ta.style.padding = '6px 8px';
+      ta.style.fontSize = `${Math.max(11, Math.min(14, 11.5 * view.scale))}px`;
+      ta.style.textAlign = node.align || (node.type === 'note' ? 'left' : 'center');
+      ta.style.background = node.type === 'note' ? pal.sheetBg : col.fill;
+      ta.style.color = node.type === 'note' ? pal.noteText : col.text;
+      ta.focus({ preventScroll: true });
+      ta.select();
+
+      const commitFn = (doSave) => {
+        if (!doSave) return;
+        const val = ta.value;
+        if (val !== node.text) {
+          pushUndo();
+          node.text = val;
+          renderAll();
+          scheduleSave();
+        }
+      };
+      activeEditorCommit = commitFn;
+
+      ta.onkeydown = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); closeInlineEditors(false); }
+        else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey && ta.value === (node.text || '')) {
+          e.preventDefault();
+          closeInlineEditors(false);
+          undo();
+        }
+        else if (e.key === 'Enter' && ((node.type === 'note' && (e.metaKey || e.ctrlKey)) || (node.type !== 'note' && !e.shiftKey))) {
+          e.preventDefault();
+          closeInlineEditors(true);
+        }
+      };
+      ta.onblur = () => {
+        if (activeEditorCommit === commitFn) closeInlineEditors(true);
+      };
+    }
+
+    function openInlineEdgeEditor(edgeId) {
+      closeInlineEditors(true);
+      const edge = state.edges.find(e => e.id === edgeId);
+      if (!edge) return;
+      const m = computeGridMetrics();
+      const geom = computeEdgeGeometry(edge, m);
+      if (!geom) return;
+      const wrap = document.getElementById('inline-editor-wrap');
+      const ta = document.getElementById('inline-editor');
+      const pal = getPalette();
+
+      const w = 118, h = 30;
+      const left = geom.labelPt.x * view.scale + view.x - w / 2;
+      const top = geom.labelPt.y * view.scale + view.y - h / 2;
+
+      wrap.style.left = `${left}px`;
+      wrap.style.top = `${top}px`;
+      wrap.classList.remove('hidden');
+
+      ta.value = edge.label || '';
+      ta.style.width = `${w}px`;
+      ta.style.height = `${h}px`;
+      ta.style.padding = '4px 8px';
+      ta.style.fontSize = '12px';
+      ta.style.textAlign = 'center';
+      ta.style.background = pal.sheetBg;
+      ta.style.color = pal.picTitle;
+      ta.focus({ preventScroll: true });
+      ta.select();
+
+      const commitFn = (doSave) => {
+        if (!doSave) return;
+        const val = ta.value.trim();
+        if (val !== edge.label) {
+          pushUndo();
+          edge.label = val;
+          renderAll();
+          scheduleSave();
+        }
+      };
+      activeEditorCommit = commitFn;
+
+      ta.onkeydown = (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); closeInlineEditors(false); }
+        else if (e.key === 'Enter') { e.preventDefault(); closeInlineEditors(true); }
+      };
+      ta.onblur = () => {
+        if (activeEditorCommit === commitFn) closeInlineEditors(true);
+      };
+    }
+
+    function openPicEditor(rowIdx) {
+      closeInlineEditors(true);
+      const row = state.rows[rowIdx];
+      if (!row) return;
+      const m = computeGridMetrics();
+      const pop = document.getElementById('pic-editor-popover');
+      const tIn = document.getElementById('pic-edit-title');
+      const sIn = document.getElementById('pic-edit-subtitle');
+
+      const left = Math.max(12, Math.min(window.innerWidth - 360, (m.picW + 12) * view.scale + view.x));
+      const top = Math.max(12, Math.min(window.innerHeight - 240, m.rowY[rowIdx] * view.scale + view.y));
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      pop.classList.remove('hidden');
+
+      tIn.value = row.title || '';
+      sIn.value = row.subtitle || '';
+      tIn.focus();
+      tIn.select();
+
+      const save = () => {
+        if (tIn.value.trim() !== row.title || sIn.value.trim() !== row.subtitle) {
+          pushUndo();
+          row.title = tIn.value.trim() || 'Role';
+          row.subtitle = sIn.value.trim();
+          renderAll();
+          scheduleSave();
+        }
+        pop.classList.add('hidden');
+      };
+      document.getElementById('pic-edit-save').onclick = save;
+      document.getElementById('pic-edit-cancel').onclick = () => pop.classList.add('hidden');
+      tIn.onkeydown = sIn.onkeydown = (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); save(); }
+        if (e.key === 'Escape') pop.classList.add('hidden');
+      };
+    }
+
+    /* =========================================================================
+       11. POINTER INTERACTIONS (DRAG, CONNECT, RESIZE, PAN, STAMP)
+    ========================================================================= */
+    function setTool(nextTool, nextStamp = null) {
+      tool = nextTool;
+      stampConfig = nextStamp;
+      document.querySelectorAll('.rail-item').forEach(btn => {
+        const matchTool = btn.dataset.tool && btn.dataset.tool === nextTool && nextTool !== 'stamp';
+        const matchStamp = nextTool === 'stamp' && nextStamp && btn.dataset.stamp === nextStamp.type && btn.dataset.color === nextStamp.color;
+        btn.classList.toggle('active', Boolean(matchTool || matchStamp));
+      });
+      const vp = document.getElementById('viewport');
+      vp.classList.toggle('cursor-grab', tool === 'pan' || spaceHeld);
+      vp.classList.toggle('cursor-crosshair', tool === 'stamp');
+      const hint = document.getElementById('stamp-hint');
+      if (tool === 'stamp' && stampConfig) {
+        hint.classList.remove('hidden');
+        document.getElementById('stamp-hint-text').textContent = `Click any swimlane cell to drop a ${stampConfig.type}`;
+      } else {
+        hint.classList.add('hidden');
+      }
+      renderCanvas();
+    }
+
+    function updateSnapGuides(lines) {
+      const g = document.getElementById('guides-layer');
+      if (!g) return;
+      while (g.firstChild) g.removeChild(g.firstChild);
+      const pal = getPalette();
+      for (const ln of lines) {
+        elSVG('line', {
+          x1: ln.x1, y1: ln.y1, x2: ln.x2, y2: ln.y2,
+          stroke: pal.snapGuide, 'stroke-width': 1, 'stroke-dasharray': '4 3', opacity: 0.9
+        }, g);
+      }
+    }
+
+    function setupCanvasInteractions() {
+      const vp = document.getElementById('viewport');
+      let lastDown = null;
+      let lastDblHandled = 0;
+
+      // Drag from left rail onto canvas
+      document.querySelectorAll('[data-stamp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.stamp;
+          const color = btn.dataset.color;
+          if (tool === 'stamp' && stampConfig && stampConfig.type === type && stampConfig.color === color) {
+            setTool('select');
+          } else {
+            setTool('stamp', { type, color });
+          }
+        });
+        btn.addEventListener('dragstart', (e) => {
+          e.dataTransfer.setData('application/x-laneflow', JSON.stringify({
+            type: btn.dataset.stamp, color: btn.dataset.color
+          }));
+        });
+      });
+
+      document.querySelectorAll('[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => setTool(btn.dataset.tool));
+      });
+      document.getElementById('btn-cancel-stamp').addEventListener('click', () => setTool('select'));
+
+      vp.addEventListener('dragover', (e) => e.preventDefault());
+      vp.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const raw = e.dataTransfer.getData('application/x-laneflow');
+        if (!raw) return;
+        try {
+          const spec = JSON.parse(raw);
+          const pt = clientToSvg(e.clientX, e.clientY);
+          const m = computeGridMetrics();
+          const cell = findCellAt(pt.x, pt.y, m);
+          if (cell) createNodeAtCell(cell.row, cell.col, spec.type, spec.color, false);
+        } catch (err) { /* ignore */ }
+      });
+
+      vp.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('#inline-editor-wrap') || e.target.closest('#pic-editor-popover')) return;
+        closeInlineEditors(true);
+
+        const target = e.target;
+        const m = computeGridMetrics();
+        const svgPt = clientToSvg(e.clientX, e.clientY);
+
+        // On-canvas + Add Row / + Add Column strips
+        if (target.closest('#canvas-add-row')) { addRow(state.rows.length); return; }
+        if (target.closest('#canvas-add-col')) { addCol(state.cols.length); return; }
+
+        // Middle mouse or Pan mode or Spacebar
+        if (e.button === 1 || tool === 'pan' || spaceHeld) {
+          dragState = { kind: 'pan', startClientX: e.clientX, startClientY: e.clientY, startVX: view.x, startVY: view.y, pointerId: e.pointerId, captured: false };
+          vp.classList.add('cursor-grabbing');
+          try { vp.setPointerCapture(e.pointerId); dragState.captured = true; } catch (_) {}
+          return;
+        }
+
+        // Reliable double-click detection for select mode before SVG re-render/capture
+        if (e.button === 0 && tool === 'select' && !spaceHeld) {
+          const hitNode = target.closest('.svg-node');
+          const hitEdge = target.closest('.svg-edge-group');
+          const hitRow = target.closest('.svg-row-zone');
+          const now = Date.now();
+          if (lastDown && (now - lastDown.time) < 400 && Math.hypot(e.clientX - lastDown.x, e.clientY - lastDown.y) < 10) {
+            lastDown = null;
+            lastDblHandled = now;
+            dragState = null;
+            if (hitNode) { openInlineNodeEditor(hitNode.dataset.nodeId); return; }
+            if (hitEdge) { openInlineEdgeEditor(hitEdge.dataset.edgeId); return; }
+            if (hitRow && svgPt.x <= m.picW && svgPt.y >= m.gridTop) { openPicEditor(Number(hitRow.dataset.rowIdx)); return; }
+            if (svgPt.x > m.gridLeft && svgPt.y > m.gridTop && svgPt.x < m.gridRight && svgPt.y < m.gridBottom) {
+              const cell = findCellAt(svgPt.x, svgPt.y, m);
+              if (cell) createNodeAtCell(cell.row, cell.col, 'process', 'blue', true);
+              return;
+            }
+          } else {
+            lastDown = { time: now, x: e.clientX, y: e.clientY };
+          }
+        }
+
+        // Stamp mode
+        if (tool === 'stamp' && stampConfig) {
+          const cell = findCellAt(svgPt.x, svgPt.y, m);
+          if (cell) {
+            createNodeAtCell(cell.row, cell.col, stampConfig.type, stampConfig.color, false);
+            setTool('select');
+          }
+          return;
+        }
+
+        // Bend handle on selected edge
+        if (target.dataset && target.dataset.bendEdge) {
+          const edge = state.edges.find(ed => ed.id === target.dataset.bendEdge);
+          if (edge) {
+            pushUndo();
+            dragState = {
+              kind: 'bend-edge', edge,
+              startX: svgPt.x, startY: svgPt.y,
+              origBend: edge.bendOffset || 0
+            };
+            vp.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        // Port connect handle
+        if (target.dataset && target.dataset.portNode) {
+          const node = state.nodes.find(n => n.id === target.dataset.portNode);
+          if (node) {
+            const rect = getNodeRect(node, m);
+            const fromPort = target.dataset.port;
+            dragState = {
+              kind: 'connect',
+              fromId: node.id,
+              fromPort,
+              fromPt: getPortPoint(rect, fromPort),
+              fromRect: rect
+            };
+            document.body.classList.add('is-connecting');
+            vp.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        // Corner resize handle
+        if (target.classList && target.classList.contains('svg-resize-handle')) {
+          const node = state.nodes.find(n => n.id === target.dataset.nodeId);
+          if (node) {
+            pushUndo();
+            dragState = {
+              kind: 'resize-node',
+              node,
+              corner: target.dataset.corner,
+              startX: svgPt.x, startY: svgPt.y,
+              origW: node.width, origH: node.height
+            };
+            vp.setPointerCapture(e.pointerId);
+          }
+          return;
+        }
+
+        // Row resize handle
+        if (target.dataset && target.dataset.resizeRow !== undefined) {
+          const ri = Number(target.dataset.resizeRow);
+          pushUndo();
+          dragState = {
+            kind: 'resize-row', rowIdx: ri,
+            startY: svgPt.y, origH: state.rows[ri].height
+          };
+          vp.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // PIC column resize
+        if (target.dataset && target.dataset.resizePic) {
+          pushUndo();
+          dragState = { kind: 'resize-pic', startX: svgPt.x, origW: state.picColWidth || 196 };
+          vp.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // Activity column resize
+        if (target.dataset && target.dataset.resizeCol !== undefined) {
+          const ci = Number(target.dataset.resizeCol);
+          pushUndo();
+          dragState = { kind: 'resize-col', colIdx: ci, startX: svgPt.x, origW: state.cols[ci].width };
+          vp.setPointerCapture(e.pointerId);
+          return;
+        }
+
+        // Node click / drag
+        const nodeEl = target.closest('.svg-node');
+        if (nodeEl) {
+          const id = nodeEl.dataset.nodeId;
+          const node = state.nodes.find(n => n.id === id);
+          if (node) {
+            selection = { kind: 'node', id };
+            const rect = getNodeRect(node, m);
+            dragState = {
+              kind: 'move-node',
+              node,
+              moved: false,
+              startX: svgPt.x, startY: svgPt.y,
+              origCX: rect.cx, origCY: rect.cy,
+              snapshot: clone(state),
+              pointerId: e.pointerId,
+              captured: false
+            };
+            renderAll();
+            return;
+          }
+        }
+
+        // Edge click
+        const edgeEl = target.closest('.svg-edge-group');
+        if (edgeEl) {
+          selection = { kind: 'edge', id: edgeEl.dataset.edgeId };
+          renderAll();
+          return;
+        }
+
+        // Row PIC click
+        const rowZone = target.closest('.svg-row-zone');
+        if (rowZone && svgPt.x <= m.picW && svgPt.y >= m.gridTop) {
+          selection = { kind: 'row', id: rowZone.dataset.rowId };
+          renderAll();
+          return;
+        }
+
+        // Empty canvas background -> deselect & pan on drag
+        if (selection !== null) {
+          selection = null;
+          renderAll();
+        }
+        dragState = { kind: 'pan', startClientX: e.clientX, startClientY: e.clientY, startVX: view.x, startVY: view.y, pointerId: e.pointerId, captured: false };
+      });
+
+      vp.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const svgPt = clientToSvg(e.clientX, e.clientY);
+        const m = computeGridMetrics();
+
+        if (dragState.kind === 'pan') {
+          const pdx = e.clientX - dragState.startClientX;
+          const pdy = e.clientY - dragState.startClientY;
+          if (!dragState.captured && Math.hypot(pdx, pdy) > 3) {
+            try { vp.setPointerCapture(dragState.pointerId); dragState.captured = true; } catch (_) {}
+          }
+          if (!dragState.captured && Math.hypot(pdx, pdy) <= 3) return;
+          view.x = dragState.startVX + pdx;
+          view.y = dragState.startVY + pdy;
+          updateTransformOnly();
+          return;
+        }
+
+        if (dragState.kind === 'move-node') {
+          const dx = svgPt.x - dragState.startX;
+          const dy = svgPt.y - dragState.startY;
+          if (!dragState.moved && Math.hypot(dx, dy) > 3) {
+            dragState.moved = true;
+            if (!dragState.captured) {
+              try { vp.setPointerCapture(dragState.pointerId); dragState.captured = true; } catch (_) {}
+            }
+            historyUndo.push(dragState.snapshot);
+            if (historyUndo.length > MAX_HISTORY) historyUndo.shift();
+            historyRedo = [];
+            updateUndoRedoButtons();
+          }
+          if (!dragState.moved) return;
+
+          let targetCX = dragState.origCX + dx;
+          let targetCY = dragState.origCY + dy;
+          const cell = findCellAt(targetCX, targetCY, m) || { row: dragState.node.row, col: dragState.node.col };
+          const cellCX = m.colX[cell.col] + m.colW[cell.col] / 2;
+          const cellCY = m.rowY[cell.row] + m.rowH[cell.row] / 2;
+          const guides = [];
+
+          if (snapEnabled) {
+            if (Math.abs(targetCX - cellCX) < 10) {
+              targetCX = cellCX;
+              guides.push({ x1: cellCX, y1: m.rowY[cell.row], x2: cellCX, y2: m.rowY[cell.row] + m.rowH[cell.row] });
+            }
+            if (Math.abs(targetCY - cellCY) < 10) {
+              targetCY = cellCY;
+              guides.push({ x1: m.colX[cell.col], y1: cellCY, x2: m.colX[cell.col] + m.colW[cell.col], y2: cellCY });
+            }
+            // Align with neighbor centers
+            for (const other of state.nodes) {
+              if (other.id === dragState.node.id || other.type === 'note') continue;
+              const or = getNodeRect(other, m);
+              if (Math.abs(targetCX - or.cx) < 6) {
+                targetCX = or.cx;
+                guides.push({ x1: or.cx, y1: Math.min(targetCY, or.cy) - 30, x2: or.cx, y2: Math.max(targetCY, or.cy) + 30 });
+              }
+              if (Math.abs(targetCY - or.cy) < 6) {
+                targetCY = or.cy;
+                guides.push({ x1: Math.min(targetCX, or.cx) - 30, y1: or.cy, x2: Math.max(targetCX, or.cx) + 30, y2: or.cy });
+              }
+            }
+          }
+
+          dragState.node.row = cell.row;
+          dragState.node.col = cell.col;
+          dragState.node.offsetX = Math.round(targetCX - cellCX);
+          dragState.node.offsetY = Math.round(targetCY - cellCY);
+          renderCanvas();
+          updateSnapGuides(guides);
+          return;
+        }
+
+        if (dragState.kind === 'resize-node') {
+          const dx = svgPt.x - dragState.startX;
+          const dy = svgPt.y - dragState.startY;
+          const sx = dragState.corner.includes('e') ? 1 : -1;
+          const sy = dragState.corner.includes('s') ? 1 : -1;
+          dragState.node.width = Math.max(54, Math.round(dragState.origW + dx * sx * 1.4));
+          dragState.node.height = Math.max(30, Math.round(dragState.origH + dy * sy * 1.4));
+          renderCanvas();
+          return;
+        }
+
+        if (dragState.kind === 'resize-row') {
+          state.rows[dragState.rowIdx].height = Math.max(MIN_ROW_H, Math.round(dragState.origH + (svgPt.y - dragState.startY)));
+          renderCanvas();
+          return;
+        }
+
+        if (dragState.kind === 'resize-col') {
+          state.cols[dragState.colIdx].width = Math.max(MIN_COL_W, Math.round(dragState.origW + (svgPt.x - dragState.startX)));
+          renderCanvas();
+          return;
+        }
+
+        if (dragState.kind === 'resize-pic') {
+          state.picColWidth = Math.max(120, Math.min(340, Math.round(dragState.origW + (svgPt.x - dragState.startX))));
+          renderCanvas();
+          return;
+        }
+
+        if (dragState.kind === 'bend-edge') {
+          const ed = dragState.edge;
+          const isHoriz = ed.fromPort === 'top' || ed.fromPort === 'bottom' || (ed.fromPort === ed.toPort && (ed.fromPort === 'top' || ed.fromPort === 'bottom'));
+          const delta = isHoriz ? (svgPt.y - dragState.startY) : (svgPt.x - dragState.startX);
+          ed.bendOffset = Math.round(dragState.origBend + delta);
+          renderCanvas();
+          return;
+        }
+
+        if (dragState.kind === 'connect') {
+          const preview = document.getElementById('preview-layer');
+          if (!preview) return;
+          while (preview.firstChild) preview.removeChild(preview.firstChild);
+          const pal = getPalette();
+          const tp = Math.abs(svgPt.x - dragState.fromPt.x) >= Math.abs(svgPt.y - dragState.fromPt.y)
+            ? (svgPt.x >= dragState.fromPt.x ? 'left' : 'right')
+            : (svgPt.y >= dragState.fromPt.y ? 'top' : 'bottom');
+          const pts = computeOrthoPoints(dragState.fromPt, dragState.fromPort, svgPt, tp, 0, dragState.fromRect, null);
+          elSVG('path', {
+            d: pointsToRoundedPath(pts, 8),
+            fill: 'none', stroke: pal.selection, 'stroke-width': 2.2,
+            'stroke-dasharray': '5 4', 'marker-end': 'url(#arrow-blue)'
+          }, preview);
+        }
+      });
+
+      const endPointer = (e) => {
+        if (!dragState) return;
+        const ds = dragState;
+        dragState = null;
+        vp.classList.remove('cursor-grabbing');
+        document.body.classList.remove('is-connecting');
+
+        if (ds.kind === 'connect') {
+          const svgPt = clientToSvg(e.clientX, e.clientY);
+          const m = computeGridMetrics();
+          const elUnder = document.elementFromPoint(e.clientX, e.clientY);
+          const portHit = elUnder && elUnder.dataset && elUnder.dataset.portNode ? elUnder : null;
+          const nodeHit = elUnder && elUnder.closest ? elUnder.closest('.svg-node') : null;
+
+          if (portHit && portHit.dataset.portNode !== ds.fromId) {
+            pushUndo();
+            const edge = {
+              id: uid('e'), from: ds.fromId, fromPort: ds.fromPort,
+              to: portHit.dataset.portNode, toPort: portHit.dataset.port,
+              label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false
+            };
+            state.edges.push(edge);
+            selection = { kind: 'edge', id: edge.id };
+            renderAll();
+            scheduleSave();
+          } else if (nodeHit && nodeHit.dataset.nodeId !== ds.fromId) {
+            const targetNode = state.nodes.find(n => n.id === nodeHit.dataset.nodeId);
+            if (targetNode) {
+              const tRect = getNodeRect(targetNode, m);
+              const toPort = getNearestPort(tRect, svgPt.x, svgPt.y);
+              pushUndo();
+              const edge = {
+                id: uid('e'), from: ds.fromId, fromPort: ds.fromPort,
+                to: targetNode.id, toPort,
+                label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false
+              };
+              state.edges.push(edge);
+              selection = { kind: 'edge', id: edge.id };
+              renderAll();
+              scheduleSave();
+            }
+          } else if (svgPt.x > m.gridLeft && svgPt.y > m.gridTop && svgPt.x < m.gridRight + 100 && svgPt.y < m.gridBottom + 100) {
+            // Quick-Create & Connect into empty cell!
+            const cell = findCellAt(svgPt.x, svgPt.y, m);
+            if (cell) {
+              const created = createNodeAtCell(cell.row, cell.col, 'process', 'blue', false);
+              const opp = { right: 'left', left: 'right', bottom: 'top', top: 'bottom' };
+              const edge = {
+                id: uid('e'), from: ds.fromId, fromPort: ds.fromPort,
+                to: created.id, toPort: opp[ds.fromPort] || 'left',
+                label: '', labelPos: 0.5, bendOffset: 0, color: 'blue', dashed: false
+              };
+              state.edges.push(edge);
+              renderAll();
+              scheduleSave();
+              showToast('Created & connected step');
+            }
+          } else {
+            renderCanvas();
+          }
+          return;
+        }
+
+        if (ds.kind === 'move-node' && ds.moved) {
+          updateSnapGuides([]);
+          renderAll();
+          scheduleSave();
+        } else if (['resize-node', 'resize-row', 'resize-col', 'resize-pic', 'bend-edge'].includes(ds.kind)) {
+          renderAll();
+          scheduleSave();
+        }
+      };
+
+      vp.addEventListener('pointerup', endPointer);
+      vp.addEventListener('pointercancel', endPointer);
+
+      // Double-click: node text, edge label, PIC cell, or empty grid cell -> new node
+      vp.addEventListener('dblclick', (e) => {
+        if (Date.now() - lastDblHandled < 450) return;
+        if (e.target.closest('#canvas-add-row') || e.target.closest('#canvas-add-col')) return;
+        const nodeEl = e.target.closest('.svg-node');
+        if (nodeEl) { openInlineNodeEditor(nodeEl.dataset.nodeId); return; }
+
+        const edgeEl = e.target.closest('.svg-edge-group');
+        if (edgeEl) { openInlineEdgeEditor(edgeEl.dataset.edgeId); return; }
+
+        const svgPt = clientToSvg(e.clientX, e.clientY);
+        const m = computeGridMetrics();
+        const rowZone = e.target.closest('.svg-row-zone');
+        if (rowZone && svgPt.x <= m.picW && svgPt.y >= m.gridTop) {
+          openPicEditor(Number(rowZone.dataset.rowIdx));
+          return;
+        }
+
+        if (svgPt.x > m.gridLeft && svgPt.y > m.gridTop && svgPt.x < m.gridRight && svgPt.y < m.gridBottom) {
+          const cell = findCellAt(svgPt.x, svgPt.y, m);
+          if (cell) createNodeAtCell(cell.row, cell.col, 'process', 'blue', true);
+        }
+      });
+
+      // Mouse wheel pan / Ctrl+wheel zoom
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          const factor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+          zoomAt(factor, e.clientX, e.clientY);
+        } else {
+          view.x -= e.deltaX;
+          view.y -= e.deltaY;
+          updateTransformOnly();
+        }
+      }, { passive: false });
+    }
+
+    /* =========================================================================
+       12. CONTEXTUAL INSPECTOR PANEL
+    ========================================================================= */
+    function renderInspector() {
+      const panel = document.getElementById('inspector-panel');
+      panel.classList.toggle('collapsed', inspectorCollapsed);
+      const heading = document.getElementById('inspector-heading');
+      const body = document.getElementById('inspector-body');
+      body.innerHTML = '';
+
+      if (selection && selection.kind === 'node') {
+        const node = state.nodes.find(n => n.id === selection.id);
+        if (node) {
+          heading.textContent = node.type === 'note' ? 'Note Callout' : 'Shape Inspector';
+          renderNodeInspector(body, node);
+          return;
+        }
+      }
+      if (selection && selection.kind === 'edge') {
+        const edge = state.edges.find(e => e.id === selection.id);
+        if (edge) {
+          heading.textContent = 'Arrow Inspector';
+          renderEdgeInspector(body, edge);
+          return;
+        }
+      }
+      if (selection && selection.kind === 'row') {
+        const idx = state.rows.findIndex(r => r.id === selection.id);
+        if (idx >= 0) {
+          heading.textContent = `Swimlane Row ${idx + 1}`;
+          renderRowInspector(body, idx);
+          return;
+        }
+      }
+      heading.textContent = 'Diagram Settings';
+      renderCanvasInspector(body);
+    }
+
+    function addField(parent, labelText, el) {
+      const w = document.createElement('div');
+      const l = document.createElement('label');
+      l.className = 'block text-[11px] font-medium ui-text-muted mb-1';
+      l.textContent = labelText;
+      w.appendChild(l);
+      w.appendChild(el);
+      parent.appendChild(w);
+      return w;
+    }
+
+    function renderNodeInspector(body, node) {
+      const pal = getPalette();
+
+      // Text
+      const ta = document.createElement('textarea');
+      ta.className = 'ui-textarea min-h-[76px] resize-y';
+      ta.value = node.text || '';
+      let textPushed = false;
+      ta.addEventListener('focus', () => { textPushed = false; });
+      ta.addEventListener('input', () => {
+        if (!textPushed) { pushUndo(); textPushed = true; }
+        node.text = ta.value;
+        renderCanvas();
+        scheduleSave();
+      });
+      addField(body, 'Label Text', ta);
+
+      // Shape Type
+      const selType = document.createElement('select');
+      selType.className = 'ui-select';
+      [['process', 'Process (Rounded Box)'], ['decision', 'Decision (Diamond)'], ['document', 'Document (Wavy Base)'], ['terminator', 'Start / End (Pill)'], ['note', 'Note (Borderless Text)']].forEach(([v, label]) => {
+        const o = document.createElement('option'); o.value = v; o.textContent = label;
+        if (node.type === v) o.selected = true;
+        selType.appendChild(o);
+      });
+      selType.addEventListener('change', () => { pushUndo(); node.type = selType.value; renderAll(); scheduleSave(); });
+      addField(body, 'Shape Type', selType);
+
+      // Color Swatches
+      const swWrap = document.createElement('div');
+      swWrap.className = 'flex flex-wrap gap-1.5';
+      for (const ck of COLOR_KEYS) {
+        const b = document.createElement('button');
+        b.className = 'w-7 h-7 rounded-md border-2 transition';
+        b.title = ck;
+        b.style.background = ck === 'none' ? 'transparent' : pal.colors[ck].fill;
+        b.style.borderColor = node.color === ck ? pal.selection : pal.colors[ck].stroke;
+        if (ck === 'none') b.textContent = '∅';
+        b.addEventListener('click', () => { pushUndo(); node.color = ck; renderAll(); scheduleSave(); });
+        swWrap.appendChild(b);
+      }
+      addField(body, 'Color Theme', swWrap);
+
+      // Align & Bold
+      const styleRow = document.createElement('div');
+      styleRow.className = 'flex items-center gap-1';
+      ['left', 'center', 'right'].forEach(al => {
+        const b = document.createElement('button');
+        b.className = 'ui-btn ui-btn-outline flex-1 ' + ((node.align || 'center') === al ? 'ui-btn-active' : '');
+        b.textContent = al[0].toUpperCase() + al.slice(1);
+        b.addEventListener('click', () => { pushUndo(); node.align = al; renderAll(); scheduleSave(); });
+        styleRow.appendChild(b);
+      });
+      const boldBtn = document.createElement('button');
+      boldBtn.className = 'ui-btn ui-btn-outline font-bold ' + (node.bold !== false ? 'ui-btn-active' : '');
+      boldBtn.textContent = 'B';
+      boldBtn.addEventListener('click', () => { pushUndo(); node.bold = node.bold === false; renderAll(); scheduleSave(); });
+      styleRow.appendChild(boldBtn);
+      addField(body, 'Typography', styleRow);
+
+      // Row / Column position
+      const posGrid = document.createElement('div');
+      posGrid.className = 'grid grid-cols-2 gap-2';
+      const rSel = document.createElement('select');
+      rSel.className = 'ui-select';
+      state.rows.forEach((r, i) => {
+        const o = document.createElement('option'); o.value = i; o.textContent = `R${i + 1}: ${r.title.slice(0, 14)}`;
+        if (node.row === i) o.selected = true;
+        rSel.appendChild(o);
+      });
+      rSel.addEventListener('change', () => { pushUndo(); node.row = Number(rSel.value); renderCanvas(); scheduleSave(); });
+
+      const cSel = document.createElement('select');
+      cSel.className = 'ui-select';
+      state.cols.forEach((c, i) => {
+        const o = document.createElement('option'); o.value = i; o.textContent = `Col C${i + 1}`;
+        if (node.col === i) o.selected = true;
+        cSel.appendChild(o);
+      });
+      cSel.addEventListener('change', () => { pushUndo(); node.col = Number(cSel.value); renderCanvas(); scheduleSave(); });
+      posGrid.appendChild(rSel);
+      posGrid.appendChild(cSel);
+      addField(body, 'Grid Anchor', posGrid);
+
+      const centerBtn = document.createElement('button');
+      centerBtn.className = 'ui-btn ui-btn-outline w-full';
+      centerBtn.textContent = 'Center Inside Cell';
+      centerBtn.addEventListener('click', () => { pushUndo(); node.offsetX = 0; node.offsetY = 0; renderCanvas(); scheduleSave(); });
+      body.appendChild(centerBtn);
+
+      // Size
+      const szGrid = document.createElement('div');
+      szGrid.className = 'grid grid-cols-2 gap-2';
+      const wIn = document.createElement('input'); wIn.type = 'number'; wIn.className = 'ui-input'; wIn.value = node.width;
+      const hIn = document.createElement('input'); hIn.type = 'number'; hIn.className = 'ui-input'; hIn.value = node.height;
+      wIn.addEventListener('change', () => { pushUndo(); node.width = Math.max(48, Number(wIn.value) || 120); renderCanvas(); scheduleSave(); });
+      hIn.addEventListener('change', () => { pushUndo(); node.height = Math.max(24, Number(hIn.value) || 56); renderCanvas(); scheduleSave(); });
+      const wWrap = document.createElement('div'); wWrap.innerHTML = '<div class="text-[10px] ui-text-dim mb-0.5">Width</div>'; wWrap.appendChild(wIn);
+      const hWrap = document.createElement('div'); hWrap.innerHTML = '<div class="text-[10px] ui-text-dim mb-0.5">Height</div>'; hWrap.appendChild(hIn);
+      szGrid.appendChild(wWrap); szGrid.appendChild(hWrap);
+      addField(body, 'Dimensions (px)', szGrid);
+
+      // Actions
+      const actRow = document.createElement('div');
+      actRow.className = 'flex gap-2 pt-2 border-t ui-border-subtle';
+      const dupBtn = document.createElement('button'); dupBtn.className = 'ui-btn ui-btn-outline flex-1'; dupBtn.textContent = 'Duplicate';
+      dupBtn.addEventListener('click', duplicateSelectedNode);
+      const delBtn = document.createElement('button'); delBtn.className = 'ui-btn ui-btn-danger flex-1'; delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', deleteSelection);
+      actRow.appendChild(dupBtn); actRow.appendChild(delBtn);
+      body.appendChild(actRow);
+    }
+
+    function renderEdgeInspector(body, edge) {
+      const pal = getPalette();
+
+      const lIn = document.createElement('input');
+      lIn.type = 'text'; lIn.className = 'ui-input'; lIn.value = edge.label || ''; lIn.placeholder = 'e.g. Yes, No, Valid';
+      lIn.addEventListener('input', () => { edge.label = lIn.value; renderCanvas(); scheduleSave(); });
+      addField(body, 'Arrow Label', lIn);
+
+      // Quick label chips
+      const chips = document.createElement('div');
+      chips.className = 'flex flex-wrap gap-1';
+      ['Yes', 'No', 'Valid', 'Not valid', ''].forEach(txt => {
+        const b = document.createElement('button');
+        b.className = 'text-[11px] px-2 py-0.5 rounded-full border ui-border ui-surface-2 hover:border-[var(--ui-accent)]';
+        b.textContent = txt || 'Clear';
+        b.addEventListener('click', () => {
+          pushUndo();
+          edge.label = txt;
+          lIn.value = txt;
+          renderCanvas();
+          scheduleSave();
+        });
+        chips.appendChild(b);
+      });
+      body.appendChild(chips);
+
+      // Label position
+      const lpRow = document.createElement('div');
+      lpRow.className = 'flex gap-1';
+      [['Start', 0.22], ['Mid', 0.5], ['End', 0.78]].forEach(([lbl, frac]) => {
+        const b = document.createElement('button');
+        b.className = 'ui-btn ui-btn-outline flex-1 ' + (Math.abs((edge.labelPos ?? 0.5) - frac) < 0.08 ? 'ui-btn-active' : '');
+        b.textContent = lbl;
+        b.addEventListener('click', () => { pushUndo(); edge.labelPos = frac; renderAll(); scheduleSave(); });
+        lpRow.appendChild(b);
+      });
+      addField(body, 'Label Position', lpRow);
+
+      // Ports
+      const pGrid = document.createElement('div');
+      pGrid.className = 'grid grid-cols-2 gap-2';
+      const fpSel = document.createElement('select'); fpSel.className = 'ui-select';
+      const tpSel = document.createElement('select'); tpSel.className = 'ui-select';
+      PORTS.forEach(p => {
+        const o1 = document.createElement('option'); o1.value = p; o1.textContent = p; if (edge.fromPort === p) o1.selected = true; fpSel.appendChild(o1);
+        const o2 = document.createElement('option'); o2.value = p; o2.textContent = p; if (edge.toPort === p) o2.selected = true; tpSel.appendChild(o2);
+      });
+      fpSel.addEventListener('change', () => { pushUndo(); edge.fromPort = fpSel.value; renderCanvas(); scheduleSave(); });
+      tpSel.addEventListener('change', () => { pushUndo(); edge.toPort = tpSel.value; renderCanvas(); scheduleSave(); });
+      const fw = document.createElement('div'); fw.innerHTML = '<div class="text-[10px] ui-text-dim mb-0.5">From Port</div>'; fw.appendChild(fpSel);
+      const tw = document.createElement('div'); tw.innerHTML = '<div class="text-[10px] ui-text-dim mb-0.5">To Port</div>'; tw.appendChild(tpSel);
+      pGrid.appendChild(fw); pGrid.appendChild(tw);
+      addField(body, 'Connection Ports', pGrid);
+
+      // Color
+      const swWrap = document.createElement('div');
+      swWrap.className = 'flex flex-wrap gap-1.5';
+      for (const ck of COLOR_KEYS) {
+        const b = document.createElement('button');
+        b.className = 'w-6 h-6 rounded-full border-2';
+        b.style.background = pal.colors[ck].edge;
+        b.style.borderColor = edge.color === ck ? pal.picTitle : 'transparent';
+        b.addEventListener('click', () => { pushUndo(); edge.color = ck; renderAll(); scheduleSave(); });
+        swWrap.appendChild(b);
+      }
+      addField(body, 'Arrow Color', swWrap);
+
+      // Dashed toggle
+      const dashLbl = document.createElement('label');
+      dashLbl.className = 'flex items-center gap-2 text-xs cursor-pointer';
+      const dashChk = document.createElement('input');
+      dashChk.type = 'checkbox'; dashChk.checked = Boolean(edge.dashed);
+      dashChk.addEventListener('change', () => { pushUndo(); edge.dashed = dashChk.checked; renderCanvas(); scheduleSave(); });
+      dashLbl.appendChild(dashChk);
+      dashLbl.appendChild(document.createTextNode('Dashed arrow stroke'));
+      body.appendChild(dashLbl);
+
+      // Bend Offset
+      const bWrap = document.createElement('div');
+      bWrap.className = 'flex items-center gap-2';
+      const bRange = document.createElement('input');
+      bRange.type = 'range'; bRange.min = '-180'; bRange.max = '180'; bRange.value = edge.bendOffset || 0;
+      bRange.className = 'flex-1 accent-[var(--ui-accent)]';
+      const bReset = document.createElement('button');
+      bReset.className = 'ui-btn ui-btn-outline !h-6 !px-2 text-[11px]';
+      bReset.textContent = 'Reset';
+      bRange.addEventListener('input', () => { edge.bendOffset = Number(bRange.value); renderCanvas(); scheduleSave(); });
+      bReset.addEventListener('click', () => { pushUndo(); edge.bendOffset = 0; bRange.value = 0; renderCanvas(); scheduleSave(); });
+      bWrap.appendChild(bRange); bWrap.appendChild(bReset);
+      addField(body, 'Route Bend Offset (or drag diamond)', bWrap);
+
+      // Reverse + Delete
+      const actRow = document.createElement('div');
+      actRow.className = 'flex gap-2 pt-2 border-t ui-border-subtle';
+      const revBtn = document.createElement('button'); revBtn.className = 'ui-btn ui-btn-outline flex-1'; revBtn.textContent = 'Reverse';
+      revBtn.addEventListener('click', () => {
+        pushUndo();
+        [edge.from, edge.to] = [edge.to, edge.from];
+        [edge.fromPort, edge.toPort] = [edge.toPort, edge.fromPort];
+        renderAll(); scheduleSave();
+      });
+      const delBtn = document.createElement('button'); delBtn.className = 'ui-btn ui-btn-danger flex-1'; delBtn.textContent = 'Delete';
+      delBtn.addEventListener('click', deleteSelection);
+      actRow.appendChild(revBtn); actRow.appendChild(delBtn);
+      body.appendChild(actRow);
+    }
+
+    function renderRowInspector(body, idx) {
+      const row = state.rows[idx];
+      const pal = getPalette();
+
+      const tIn = document.createElement('input');
+      tIn.type = 'text'; tIn.className = 'ui-input'; tIn.value = row.title || '';
+      tIn.addEventListener('input', () => { row.title = tIn.value; renderCanvas(); scheduleSave(); });
+      addField(body, 'Role / Department Title', tIn);
+
+      const sIn = document.createElement('input');
+      sIn.type = 'text'; sIn.className = 'ui-input'; sIn.value = row.subtitle || '';
+      sIn.addEventListener('input', () => { row.subtitle = sIn.value; renderCanvas(); scheduleSave(); });
+      addField(body, 'PIC Name / Subtitle', sIn);
+
+      const hIn = document.createElement('input');
+      hIn.type = 'number'; hIn.className = 'ui-input'; hIn.min = MIN_ROW_H; hIn.value = row.height;
+      hIn.addEventListener('change', () => { pushUndo(); row.height = Math.max(MIN_ROW_H, Number(hIn.value) || DEFAULT_ROW_H); renderCanvas(); scheduleSave(); });
+      addField(body, 'Row Height (px)', hIn);
+
+      // Lane Tint
+      const tw = document.createElement('div');
+      tw.className = 'flex gap-1.5';
+      for (const tk of TINT_KEYS) {
+        const b = document.createElement('button');
+        b.className = 'w-7 h-7 rounded-md border-2 text-[10px]';
+        b.title = tk;
+        b.style.background = tk === 'none' ? pal.sheetBg : pal.rowTints[tk];
+        b.style.borderColor = (row.tint || 'none') === tk ? pal.selection : pal.gridStrong;
+        if (tk === 'none') b.textContent = '∅';
+        b.addEventListener('click', () => { pushUndo(); row.tint = tk; renderAll(); scheduleSave(); });
+        tw.appendChild(b);
+      }
+      addField(body, 'Subtle Lane Tint', tw);
+
+      const moveGrid = document.createElement('div');
+      moveGrid.className = 'grid grid-cols-2 gap-1.5';
+      const upB = document.createElement('button'); upB.className = 'ui-btn ui-btn-outline'; upB.textContent = '▲ Move Up'; upB.disabled = idx === 0;
+      upB.onclick = () => moveRow(idx, -1);
+      const dnB = document.createElement('button'); dnB.className = 'ui-btn ui-btn-outline'; dnB.textContent = '▼ Move Down'; dnB.disabled = idx === state.rows.length - 1;
+      dnB.onclick = () => moveRow(idx, 1);
+      const inA = document.createElement('button'); inA.className = 'ui-btn ui-btn-outline'; inA.textContent = '+ Insert Above';
+      inA.onclick = () => addRow(idx);
+      const inB = document.createElement('button'); inB.className = 'ui-btn ui-btn-outline'; inB.textContent = '+ Insert Below';
+      inB.onclick = () => addRow(idx + 1);
+      moveGrid.append(upB, dnB, inA, inB);
+      body.appendChild(moveGrid);
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'ui-btn ui-btn-danger w-full';
+      delBtn.textContent = 'Delete Row';
+      delBtn.onclick = () => deleteRow(idx);
+      body.appendChild(delBtn);
+    }
+
+    function renderCanvasInspector(body) {
+      const pal = getPalette();
+
+      // Quick + Row / + Column buttons
+      const qRow = document.createElement('div');
+      qRow.className = 'grid grid-cols-2 gap-2';
+      const ar = document.createElement('button'); ar.className = 'ui-btn ui-btn-primary'; ar.textContent = '+ Add Row'; ar.onclick = () => addRow(state.rows.length);
+      const ac = document.createElement('button'); ac.className = 'ui-btn ui-btn-primary'; ac.textContent = '+ Add Column'; ac.onclick = () => addCol(state.cols.length);
+      qRow.append(ar, ac);
+      addField(body, 'Structure', qRow);
+
+      // Headers
+      const lhIn = document.createElement('input'); lhIn.type = 'text'; lhIn.className = 'ui-input'; lhIn.value = state.leftHeader || 'PIC';
+      lhIn.addEventListener('input', () => { state.leftHeader = lhIn.value; renderCanvas(); scheduleSave(); });
+      addField(body, 'Left Column Header', lhIn);
+
+      const rhIn = document.createElement('input'); rhIn.type = 'text'; rhIn.className = 'ui-input'; rhIn.value = state.rightHeader || 'ACTIVITIES';
+      rhIn.addEventListener('input', () => { state.rightHeader = rhIn.value; renderCanvas(); scheduleSave(); });
+      addField(body, 'Right Header Title', rhIn);
+
+      // Header color
+      const hcWrap = document.createElement('div');
+      hcWrap.className = 'flex gap-1.5';
+      for (const hk of HEADER_KEYS) {
+        const b = document.createElement('button');
+        b.className = 'flex-1 h-7 rounded-md border-2 text-[10px] font-semibold capitalize';
+        b.style.background = pal.headers[hk].bg;
+        b.style.color = pal.headers[hk].text;
+        b.style.borderColor = (state.headerColor || 'mint') === hk ? pal.selection : pal.headers[hk].border;
+        b.textContent = hk;
+        b.onclick = () => { pushUndo(); state.headerColor = hk; renderAll(); scheduleSave(); };
+        hcWrap.appendChild(b);
+      }
+      addField(body, 'Header Banner Color', hcWrap);
+
+      // Grid toggle
+      const gLbl = document.createElement('label');
+      gLbl.className = 'flex items-center gap-2 text-xs cursor-pointer';
+      const gChk = document.createElement('input');
+      gChk.type = 'checkbox'; gChk.checked = state.showGrid !== false;
+      gChk.onchange = () => { state.showGrid = gChk.checked; renderCanvas(); scheduleSave(); };
+      gLbl.append(gChk, document.createTextNode('Show activity column grid lines'));
+      body.appendChild(gLbl);
+
+      // Stats
+      const stats = document.createElement('div');
+      stats.className = 'rounded-lg border ui-border-subtle ui-surface-2 p-2.5 grid grid-cols-2 gap-y-2 text-[11px]';
+      stats.innerHTML = `
+        <div><div class="ui-text-dim">Rows (PIC)</div><div class="font-semibold text-sm tabular-nums">${state.rows.length}</div></div>
+        <div><div class="ui-text-dim">Columns</div><div class="font-semibold text-sm tabular-nums">${state.cols.length}</div></div>
+        <div><div class="ui-text-dim">Shapes</div><div class="font-semibold text-sm tabular-nums">${state.nodes.length}</div></div>
+        <div><div class="ui-text-dim">Arrows</div><div class="font-semibold text-sm tabular-nums">${state.edges.length}</div></div>
+      `;
+      body.appendChild(stats);
+
+      // Shortcuts
+      const sc = document.createElement('div');
+      sc.className = 'pt-2 border-t ui-border-subtle space-y-1.5 text-[11px] ui-text-muted';
+      sc.innerHTML = `
+        <div class="font-semibold uppercase tracking-wider text-[10px] ui-text-dim mb-1">Quick Shortcuts</div>
+        <div class="flex justify-between"><span>Select / Pan</span><span><kbd class="kbd">V</kbd> / <kbd class="kbd">H</kbd></span></div>
+        <div class="flex justify-between"><span>Undo / Redo</span><span><kbd class="kbd">${MOD}Z</kbd></span></div>
+        <div class="flex justify-between"><span>Duplicate shape</span><span><kbd class="kbd">${MOD}D</kbd></span></div>
+        <div class="flex justify-between"><span>Fit diagram</span><span><kbd class="kbd">${MOD}0</kbd></span></div>
+        <div class="flex justify-between"><span>Delete selected</span><span><kbd class="kbd">Del</kbd></span></div>
+      `;
+      body.appendChild(sc);
+    }
+
+    /* =========================================================================
+       13. THEME SWITCH
+    ========================================================================= */
+    function applyTheme(next) {
+      theme = next === 'dark' ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_THEME_KEY, theme);
+      const root = document.getElementById('app-root');
+      root.setAttribute('data-theme', theme);
+      const toggle = document.getElementById('btn-theme-toggle');
+      toggle.setAttribute('aria-checked', String(theme === 'dark'));
+      document.getElementById('theme-label').textContent = theme === 'dark' ? 'Dark' : 'Light';
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', theme === 'dark');
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', theme !== 'dark');
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#111827' : '#FFFFFF');
+      const metaApple = document.getElementById('meta-apple-status');
+      if (metaApple) metaApple.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default');
+      renderAll();
+    }
+
+    /* =========================================================================
+       14. EXPORTS (SVG, PNG 2×, .drawio XML, JSON)
+    ========================================================================= */
+    function buildExportSVG() {
+      const svg = document.createElementNS(SVG_NS, 'svg');
+      renderDiagramInto(svg, { export: true });
+      const serializer = new XMLSerializer();
+      return '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(svg);
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function safeFilename(ext) {
+      return (state.title || 'laneflow-diagram').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + ext;
+    }
+
+    function exportSVG() {
+      const str = buildExportSVG();
+      downloadBlob(new Blob([str], { type: 'image/svg+xml;charset=utf-8' }), safeFilename('svg'));
+      showToast('Exported SVG vector');
+    }
+
+    function exportPNG() {
+      const svgStr = buildExportSVG();
+      const m = computeGridMetrics();
+      const w = m.totalW;
+      const h = m.totalH - COL_BAR_HEIGHT;
+      const scale = 2;
+      const img = new Image();
+      const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * scale);
+        canvas.height = Math.round(h * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0, w, h);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            downloadBlob(blob, safeFilename('png'));
+            showToast('Exported PNG (2×)');
+          }
+        }, 'image/png');
+      };
+      img.onerror = () => showToast('PNG export failed');
+      img.src = svgUrl;
+    }
+
+    function xmlEsc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildDrawioXML() {
+      const pal = LIGHT_PALETTE;
+      const m = computeGridMetrics();
+      const hdr = pal.headers[state.headerColor] || pal.headers.mint;
+      const yShift = -COL_BAR_HEIGHT;
+      const cells = [];
+
+      // Header bar
+      cells.push(`<mxCell id="hdr_pic" value="${xmlEsc(state.leftHeader)}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${hdr.bg};strokeColor=${hdr.border};fontColor=${hdr.text};fontStyle=1;align=left;spacingLeft=10;" vertex="1" parent="1"><mxGeometry x="0" y="0" width="${m.picW}" height="${m.headerH}" as="geometry"/></mxCell>`);
+      cells.push(`<mxCell id="hdr_act" value="${xmlEsc(state.rightHeader)}" style="rounded=0;whiteSpace=wrap;html=1;fillColor=${hdr.bg};strokeColor=${hdr.border};fontColor=${hdr.text};fontStyle=1;align=left;spacingLeft=14;" vertex="1" parent="1"><mxGeometry x="${m.picW}" y="0" width="${m.totalW - m.picW}" height="${m.headerH}" as="geometry"/></mxCell>`);
+
+      // Swimlane rows
+      state.rows.forEach((r, i) => {
+        const y = m.rowY[i] + yShift;
+        const label = xmlEsc((r.title || '') + (r.subtitle ? '\n' + r.subtitle : ''));
+        cells.push(`<mxCell id="lane_${xmlEsc(r.id)}" value="${label}" style="swimlane;horizontal=0;whiteSpace=wrap;html=0;startSize=${m.picW};fillColor=#FAFCFF;strokeColor=#CBD5E1;fontColor=#0F172A;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="0" y="${y}" width="${m.totalW}" height="${m.rowH[i]}" as="geometry"/></mxCell>`);
+      });
+
+      // Nodes
+      for (const n of state.nodes) {
+        const rect = getNodeRect(n, m);
+        const c = pal.colors[n.color] || pal.colors.blue;
+        let shapeStyle = 'rounded=1;arcSize=12;';
+        if (n.type === 'decision') shapeStyle = 'rhombus;';
+        else if (n.type === 'document') shapeStyle = 'shape=document;boundedLbl=1;backgroundOutline=1;size=0.18;';
+        else if (n.type === 'terminator') shapeStyle = 'rounded=1;arcSize=50;';
+        else if (n.type === 'note') shapeStyle = 'text;strokeColor=none;fillColor=none;';
+        const style = `${shapeStyle}whiteSpace=wrap;html=0;fillColor=${c.fill === 'transparent' ? 'none' : c.fill};strokeColor=${n.type === 'note' ? 'none' : c.stroke};fontColor=${n.type === 'note' ? '#334155' : c.text};align=${n.align || 'center'};fontStyle=${n.bold === false ? 0 : 1};`;
+        cells.push(`<mxCell id="${xmlEsc(n.id)}" value="${xmlEsc(n.text)}" style="${style}" vertex="1" parent="1"><mxGeometry x="${rect.x.toFixed(1)}" y="${(rect.y + yShift).toFixed(1)}" width="${rect.w}" height="${rect.h}" as="geometry"/></mxCell>`);
+      }
+
+      // Edges
+      const portCoords = { top: [0.5, 0], right: [1, 0.5], bottom: [0.5, 1], left: [0, 0.5] };
+      for (const e of state.edges) {
+        const c = pal.colors[e.color] || pal.colors.blue;
+        const [fx, fy] = portCoords[e.fromPort] || [1, 0.5];
+        const [tx, ty] = portCoords[e.toPort] || [0, 0.5];
+        const style = `edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=0;strokeColor=${c.edge};fontColor=${c.edge};strokeWidth=1.75;${e.dashed ? 'dashed=1;' : ''}exitX=${fx};exitY=${fy};entryX=${tx};entryY=${ty};`;
+        cells.push(`<mxCell id="${xmlEsc(e.id)}" value="${xmlEsc(e.label)}" style="${style}" edge="1" parent="1" source="${xmlEsc(e.from)}" target="${xmlEsc(e.to)}"><mxGeometry relative="1" as="geometry"/></mxCell>`);
+      }
+
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<mxfile host="LaneFlow" version="1.0"><diagram name="${xmlEsc(state.title)}"><mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="0" pageWidth="${m.totalW}" pageHeight="${m.totalH}"><root><mxCell id="0"/><mxCell id="1" parent="0"/>\n${cells.join('\n')}\n</root></mxGraphModel></diagram></mxfile>`;
+    }
+
+    function exportDrawio() {
+      downloadBlob(new Blob([buildDrawioXML()], { type: 'application/xml;charset=utf-8' }), safeFilename('drawio'));
+      showToast('Exported .drawio XML');
+    }
+
+    function exportJSON() {
+      downloadBlob(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), safeFilename('json'));
+      showToast('Saved project JSON');
+    }
+
+    function importJSONFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.rows) || !Array.isArray(parsed.cols) || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
+            throw new Error('Invalid format');
+          }
+          pushUndo();
+          state = parsed;
+          selection = null;
+          renderAll();
+          fitToView();
+          scheduleSave();
+          showToast('Loaded project JSON');
+        } catch (err) {
+          showToast('Invalid JSON project file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /* =========================================================================
+       15. TOOLBAR, MENUS & KEYBOARD SHORTCUTS
+    ========================================================================= */
+    function closeMenus() {
+      document.getElementById('menu-templates').classList.add('hidden');
+      document.getElementById('menu-export').classList.add('hidden');
+    }
+
+    function wireUI() {
+      document.getElementById('btn-undo').title = `Undo (${MOD}Z)`;
+      document.getElementById('btn-redo').title = `Redo (${IS_MAC ? '⇧⌘Z' : 'Ctrl+Shift+Z'})`;
+      document.getElementById('btn-fit').title = `Fit entire diagram (${MOD}0)`;
+      document.getElementById('btn-rail-fit').title = `Fit diagram to viewport (${MOD}0)`;
+
+      document.getElementById('diagram-title-input').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        scheduleSave();
+      });
+
+      document.getElementById('btn-add-row').addEventListener('click', () => addRow(state.rows.length));
+      document.getElementById('btn-add-col').addEventListener('click', () => addCol(state.cols.length));
+      const undoBtn = document.getElementById('btn-undo');
+      const redoBtn = document.getElementById('btn-redo');
+      undoBtn.addEventListener('pointerdown', () => closeInlineEditors(false));
+      redoBtn.addEventListener('pointerdown', () => closeInlineEditors(false));
+      undoBtn.addEventListener('click', () => undo());
+      redoBtn.addEventListener('click', () => redo());
+
+      document.getElementById('btn-snap').addEventListener('click', (e) => {
+        snapEnabled = !snapEnabled;
+        e.currentTarget.classList.toggle('ui-btn-active', snapEnabled);
+        showToast(snapEnabled ? 'Snap-to-grid ON' : 'Snap-to-grid OFF');
+      });
+
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(1.2));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(1 / 1.2));
+      document.getElementById('btn-zoom-readout').addEventListener('click', () => { view.scale = 1; updateTransformOnly(); });
+      document.getElementById('btn-fit').addEventListener('click', fitToView);
+      document.getElementById('btn-rail-fit').addEventListener('click', fitToView);
+
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        applyTheme(theme === 'dark' ? 'light' : 'dark');
+        showToast(theme === 'dark' ? 'Dark mode enabled' : 'Light mode enabled');
+      });
+
+      document.getElementById('btn-toggle-inspector').addEventListener('click', () => {
+        inspectorCollapsed = !inspectorCollapsed;
+        renderInspector();
+      });
+      document.getElementById('btn-close-inspector').addEventListener('click', () => {
+        inspectorCollapsed = true;
+        renderInspector();
+      });
+
+      // Menus
+      document.getElementById('btn-templates').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = document.getElementById('menu-templates');
+        const wasHidden = m.classList.contains('hidden');
+        closeMenus();
+        if (wasHidden) m.classList.remove('hidden');
+      });
+      document.getElementById('btn-export').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const m = document.getElementById('menu-export');
+        const wasHidden = m.classList.contains('hidden');
+        closeMenus();
+        if (wasHidden) m.classList.remove('hidden');
+      });
+      document.addEventListener('click', closeMenus);
+
+      document.querySelectorAll('[data-template]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tpl = btn.dataset.template;
+          pushUndo();
+          if (tpl === 'telecom') state = makeTelecomTemplate();
+          else if (tpl === 'approval') state = makeApprovalTemplate();
+          else state = makeBlankTemplate();
+          selection = null;
+          closeMenus();
+          renderAll();
+          fitToView();
+          scheduleSave();
+          showToast(`Loaded "${state.title}"`);
+        });
+      });
+
+      document.getElementById('btn-exp-png').addEventListener('click', () => { closeMenus(); exportPNG(); });
+      document.getElementById('btn-exp-svg').addEventListener('click', () => { closeMenus(); exportSVG(); });
+      document.getElementById('btn-exp-drawio').addEventListener('click', () => { closeMenus(); exportDrawio(); });
+      document.getElementById('btn-exp-json').addEventListener('click', () => { closeMenus(); exportJSON(); });
+      document.getElementById('btn-imp-json').addEventListener('click', () => {
+        closeMenus();
+        document.getElementById('input-import-json').click();
+      });
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        importJSONFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+        if (e.key === 'Escape') {
+          closeMenus();
+          closeInlineEditors(false);
+          if (tool === 'stamp') setTool('select');
+          else { selection = null; renderAll(); }
+          return;
+        }
+        if (isTyping) return;
+
+        if (e.code === 'Space' && !spaceHeld) {
+          spaceHeld = true;
+          document.getElementById('viewport').classList.add('cursor-grab');
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+          e.preventDefault(); undo(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && ((e.key.toLowerCase() === 'z' && e.shiftKey) || e.key.toLowerCase() === 'y')) {
+          e.preventDefault(); redo(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+          e.preventDefault(); duplicateSelectedNode(); return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+          e.preventDefault(); fitToView(); return;
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selection) { e.preventDefault(); deleteSelection(); }
+          return;
+        }
+        const k = e.key.toLowerCase();
+        if (k === 'v') setTool('select');
+        else if (k === 'h') setTool('pan');
+        else if (k === '1') setTool('stamp', { type: 'process', color: 'blue' });
+        else if (k === '2') setTool('stamp', { type: 'decision', color: 'purple' });
+        else if (k === '3') setTool('stamp', { type: 'document', color: 'amber' });
+        else if (k === '4') setTool('stamp', { type: 'terminator', color: 'dark' });
+        else if (k === '5') setTool('stamp', { type: 'note', color: 'none' });
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') {
+          spaceHeld = false;
+          if (tool !== 'pan') document.getElementById('viewport').classList.remove('cursor-grab');
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 900 && inspectorCollapsed === false) renderInspector();
+      });
+    }
+
+    // Debug/verification API (used for automated checks only)
+    window.LaneFlow = {
+      getState: () => state,
+      buildExportSVG,
+      buildDrawioXML,
+      fitToView,
+      addRow,
+      addCol,
+      setTheme: applyTheme
+    };
+
+    /* =========================================================================
+       16. BOOT
+    ========================================================================= */
+    applyTheme(theme);
+    setupCanvasInteractions();
+    wireUI();
+    updateUndoRedoButtons();
+    requestAnimationFrame(() => {
+      fitToView();
+      renderAll();
+    });
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>
