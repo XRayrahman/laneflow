@@ -1,13 +1,13 @@
 {
   "name": "LaneFlow — Swimlane Flowchart Studio",
   "short_name": "LaneFlow",
-  "description": "Cross-functional swimlane flowchart studio with + Row / + Column controls, Light/Dark mode, smart orthogonal routing, and PNG/SVG/.drawio export.",
+  "description": "Swiss industrial swimlane flowchart studio with 14 diagram shapes, + Row / + Column controls, Polymer Light / Carbon Dark themes, smart orthogonal routing, and PNG/SVG/.drawio export.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F1F5F9",
-  "theme_color": "#FFFFFF",
+  "background_color": "#E8E8E2",
+  "theme_color": "#F2F2EE",
   "icons": [
     {
       "src": "./icons/icon-192.png",

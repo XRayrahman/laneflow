@@ -1,13 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0284C7" />
-      <stop offset="100%" stop-color="#0EA5E9" />
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)" />
-  <g fill="none" stroke="#FFFFFF" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
-    <rect x="96" y="106" width="320" height="300" rx="44" />
+  <rect width="512" height="512" fill="#141518" />
+  <rect x="0" y="0" width="512" height="18" fill="#FF5400" />
+  <!-- Signal Orange active cell accent -->
+  <rect x="196" y="206" width="220" height="100" fill="#FF5400" />
+  <!-- Crisp registration corner ticks -->
+  <g fill="none" stroke="#FF5400" stroke-width="10" stroke-linecap="square" opacity="0.9">
+    <path d="M52 92 V56 H88" />
+    <path d="M460 92 V56 H424" />
+    <path d="M52 420 V456 H88" />
+    <path d="M460 420 V456 H424" />
+  </g>
+  <!-- Crisp Swiss swimlane grid mark -->
+  <g fill="none" stroke="#F5F5F0" stroke-width="26" stroke-linecap="square" stroke-linejoin="miter">
+    <rect x="96" y="106" width="320" height="300" />
     <line x1="196" y1="106" x2="196" y2="406" />
     <line x1="96" y1="206" x2="416" y2="206" />
     <line x1="96" y1="306" x2="416" y2="306" />
